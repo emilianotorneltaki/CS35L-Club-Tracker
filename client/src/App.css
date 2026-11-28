@@ -102,6 +102,28 @@
   object-fit: cover;
 }
 
+.club-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.club-logo {
+  flex-shrink: 0;
+  border-radius: 12px;
+  object-fit: contain;   /* show the whole logo, never crop it */
+  background: #fff;
+}
+
+.club-logo-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #6d4fc2;
+  color: #fff;
+  font-weight: 600;
+}
+
 main {
   padding: 48px 16px;
 }

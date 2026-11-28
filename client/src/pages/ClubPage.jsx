@@ -4,6 +4,7 @@ import { getClub } from '../api/clubs.js';
 import { useAuth } from '../auth/AuthContext.js';
 import AddLinkForm from '../components/AddLinkForm.jsx';
 import { linkLabel } from '../linkTypes.js';
+import LogoUploadForm from '../components/LogoUploadForm.jsx';
 
 // MH4: a club's page, showing its name and published description.
 export default function ClubPage() {
@@ -17,6 +18,13 @@ export default function ClubPage() {
     setResult((prev) => ({
       ...prev,
       club: { ...prev.club, links: [...(prev.club.links ?? []), link] },
+    }));
+  }
+
+  function handleLogoUploaded(logoUrl) {
+    setResult((prev) => ({
+      ...prev,
+      club: {...prev.club, logo_url: logoUrl},
     }));
   }
 
@@ -53,6 +61,7 @@ export default function ClubPage() {
     content = (
       <article className="club-page">
         <h1 className="page-title">{club.name}</h1>
+        {isOwner && <LogoUploadForm clubId={club.id} onUploaded={handleLogoUploaded} />}
         <section className="club-description">
           {club.description ? (
             <p>{club.description}</p>

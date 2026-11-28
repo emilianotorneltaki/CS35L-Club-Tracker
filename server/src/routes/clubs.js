@@ -185,7 +185,7 @@ router.post('/:id/logo', requireAuth, async (req, res) => {
   const uploadError = await parseLogo(req, res);
   const type = req.file && detectImageType(req.file.buffer);
   if (uploadError || !type) {
-    return res.status(400).json({ error: 'Invalid file type or size '});
+    return res.status(400).json({ error: 'Invalid file type or size.' });
   }
 
   // save logo name under a random name

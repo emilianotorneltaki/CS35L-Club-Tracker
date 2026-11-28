@@ -1,10 +1,5 @@
 import multer from 'multer';
 import { resolve } from 'node:dns';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-export const UPLOADS_DIR = fileURLToPath(new URL('../../uploads', import.meta.url));
-export const LOGO_DIR = path.join(UPLOADS_DIR, 'logos');
 
 // 2MB limit
 const MAX_SIZE = 2 * 1024 * 1024;

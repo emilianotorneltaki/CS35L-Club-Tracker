@@ -11,7 +11,8 @@ create table if not exists public.clubs (
   application_status text not null default 'not_accepting'
     check (application_status in ('accepting', 'not_accepting')),
   status_reason text
-    check (status_reason is null or char_length(status_reason) <= 100)
+    check (status_reason is null or char_length(status_reason) <= 100),
+  logo_url text
 );
 
 -- Checks club names are unique (ignoring case)

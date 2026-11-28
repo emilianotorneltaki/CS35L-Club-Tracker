@@ -1,7 +1,11 @@
 import express from 'express';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import crypto from 'node:crypto';
 import { supabase } from '../services/supabase.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validateLink } from '../utils/links.js';
+import { parseLogo, detectImageType, LOGO_DIR } from '../middleware/uploadLogo.js';
 
 const router = express.Router();
 
@@ -49,7 +53,8 @@ const PUBLIC_FIELDS = `
   images:published_images,
   application_url,
   application_status,
-  status_reason
+  status_reason,
+  logo_url
 `;
 
 const UUID_RE =
@@ -160,6 +165,53 @@ router.post('/:id/links', requireAuth, async (req, res) => {
   res.status(201).json(link);
 });
 
+// SH6: upload logo
+router.post('/:id/logo', requireAuth, async (req, res) => {
+  const { id } = req.params;
+
+  // Ownership check, similar to SH7
+  const { data: club, error: clubError } = await supabase
+    .from('clubs')
+    .select('id, owner_id, logo_url')
+    .eq('id', id)
+    .maybeSingle();
+  if (clubError) return res.status(500).json({ error: clubError.message });
+  if (!club) return res.status(404).json({ error: 'Club not found.' });
+  if (club.owner_id !== req.user.id) {
+    return res.status(403).json({ error: 'You can only change you club\'s logo.' });
+  }
+
+  // Read and valdiate file
+  const uploadError = await parseLogo(req, res);
+  const type = req.file && detectImageType(req.file.buffer);
+  if (uploadError || !type) {
+    return res.status(400).json({ error: 'Invalid file type or size '});
+  }
+
+  // save logo name under a random name
+  const filename = `${crypto.randomUUID()}.${type}`;
+  const filepath = path.join(LOGO_DIR, filename);
+  await fs.mkdir(LOGO_DIR, { recursive: true });
+  await fs.writeFile(filepath, req.file.buffer);
+
+  // Point at new logo file
+  const logoUrl = `/uploads/logos/${filename}`;
+  const { error: updateError } = await supabase
+    .from('clubs')
+    .update({ logo_url: logoUrl })
+    .eq('id', id);
+  if (updateError) {
+    await fs.unlink(filepath).catch(() => {});
+    return res.status(500).json({ error: updateError.message });
+  }
+
+  // Delete prev logo if it existed
+  if (club.logo_url?.startsWith('/uploads/logos/')) {
+    await fs.unlink(path.join(LOGO_DIR, path.basename(club.logo_url))).catch(() => {});
+  }
+
+  res.status(200).json({ logo_url: logoUrl });
+});
 
 // Instead of modules.export = router since we are already using imports in index.js, let's keep it consistent
 export default router;

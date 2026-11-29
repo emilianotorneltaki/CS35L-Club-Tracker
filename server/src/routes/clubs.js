@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { supabase } from '../services/supabase.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validateLink } from '../utils/links.js';
-import { parseLogo, detectImageType } from '../middleware/uploadLogo.js';
+import { parseLogo, detectImageType, squareLogo } from '../middleware/uploadLogo.js';
 
 const router = express.Router();
 
@@ -197,12 +197,18 @@ router.post('/:id/logo', requireAuth, async (req, res) => {
   if (uploadError || !type) {
     return res.status(400).json({ error: 'Invalid file type or size.' });
   }
+  let logoBuffer;
+  try {
+    logoBuffer = await squareLogo(req.file.buffer, type);
+  } catch {
+    return res.status(400).json({ error: 'Invalid file type or size. '});
+  }
 
   // Upload path in storage under random name
   const filepath = `${id}/${crypto.randomUUID()}.${type}`;
   const { error: storageError } = await supabase.storage
     .from(LOGO_BUCKET)
-    .upload(filepath, req.file.buffer, {contentType: MIME_TYPES[type] });
+    .upload(filepath, logoBuffer, {contentType: MIME_TYPES[type] });
   if (storageError) return res.status(500).json({ error: storageError.message });
   const { data: {publicUrl: logoUrl } } = supabase.storage
     .from(LOGO_BUCKET)

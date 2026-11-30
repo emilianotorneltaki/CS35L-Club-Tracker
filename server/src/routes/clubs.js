@@ -2,6 +2,7 @@ import express from 'express';
 import { supabase } from '../services/supabase.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validateLink } from '../utils/links.js';
+import { isClubAccount } from '../controllers/auth.js';
 
 const router = express.Router();
 
@@ -95,6 +96,77 @@ router.get('/', async (req, res) => {
 
   clubs.sort((a, b) => a.name.localeCompare(b.name));
   res.json(clubs);
+});
+
+// Saved clubs: only student accounts can save clubs. Runs after requireAuth.
+async function requireStudent(req, res, next) {
+  try {
+    if (await isClubAccount(req.user.id)) {
+      return res.status(403).json({ error: 'Only student accounts can save clubs.' });
+    }
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+  next();
+}
+
+// Saved clubs: GET /api/clubs/saved
+// Returns the logged-in student's saved clubs, most recently saved first.
+// Must stay above GET /:id, or Express would treat "saved" as a club id.
+router.get('/saved', requireAuth, requireStudent, async (req, res) => {
+  const { data, error } = await supabase
+    .from('saved_clubs')
+    .select(`created_at, club:clubs(${PUBLIC_FIELDS})`)
+    .eq('user_id', req.user.id)
+    .order('created_at', { ascending: false });
+
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data.map((row) => row.club).filter(Boolean));
+});
+
+// Saved clubs: POST /api/clubs/:id/save
+// Saves a club for the logged-in student. Saving twice is not an error.
+router.post('/:id/save', requireAuth, requireStudent, async (req, res) => {
+  const { id } = req.params;
+  if (!UUID_RE.test(id)) {
+    return res.status(404).json({ error: 'Club not found' });
+  }
+
+  const { data: club, error: clubError } = await supabase
+    .from('clubs')
+    .select('id')
+    .eq('id', id)
+    .maybeSingle();
+  if (clubError) return res.status(500).json({ error: clubError.message });
+  if (!club) return res.status(404).json({ error: 'Club not found' });
+
+  const { error } = await supabase
+    .from('saved_clubs')
+    .insert({ user_id: req.user.id, club_id: id });
+  // 23505 = unique violation: the club was already saved, which is fine.
+  if (error && error.code !== '23505') {
+    return res.status(500).json({ error: error.message });
+  }
+
+  res.status(201).json({ saved: true });
+});
+
+// Saved clubs: DELETE /api/clubs/:id/save
+// Removes a club from the logged-in student's saved list.
+router.delete('/:id/save', requireAuth, requireStudent, async (req, res) => {
+  const { id } = req.params;
+  if (!UUID_RE.test(id)) {
+    return res.status(404).json({ error: 'Club not found' });
+  }
+
+  const { error } = await supabase
+    .from('saved_clubs')
+    .delete()
+    .eq('user_id', req.user.id)
+    .eq('club_id', id);
+  if (error) return res.status(500).json({ error: error.message });
+
+  res.json({ saved: false });
 });
 
 // MH4: GET /api/clubs/:id

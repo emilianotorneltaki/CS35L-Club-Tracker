@@ -35,3 +35,14 @@ create table if not exists public.club_links (
 create index if not exists club_links_club_id_idx on public.club_links (club_id);
 
 alter table public.club_links enable row level security;
+
+-- Saved clubs: one row per (student, club) pair.
+-- The composite primary key keeps a student from saving the same club twice.
+create table if not exists public.saved_clubs (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  club_id uuid not null references public.clubs (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, club_id)
+);
+
+alter table public.saved_clubs enable row level security;

@@ -16,7 +16,7 @@ function toPublicUser(user) {
   return { id: user.id, email: user.email, name: user.user_metadata?.name ?? '' };
 }
 
-async function isClubAccount(userId) {
+export async function isClubAccount(userId) {
   const { data, error } = await supabase
     .from('clubs')
     .select('id')

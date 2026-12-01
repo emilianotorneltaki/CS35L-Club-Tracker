@@ -6,12 +6,15 @@ import {
   saveClubDraft,
   publishClubDescription,
   uploadClubImages,
+  getDraftImagePreviews,
 } from '../services/clubDescription';
 
 export default function ClubDescriptionPage({ accessToken }) {
   const [club, setClub] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [draftPreviews, setDraftPreviews] = useState([]);
+  const [previewError, setPreviewError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -39,6 +42,29 @@ export default function ClubDescriptionPage({ accessToken }) {
       active = false;
     };
   }, [accessToken]);
+
+const draftImages = club?.draft_images;
+
+useEffect(() => {
+  if (!accessToken || !draftImages) return;
+
+  let active = true;
+
+  setPreviewError('');
+  setDraftPreviews([]);
+
+  getDraftImagePreviews(accessToken)
+    .then((result) => {
+      if (active) setDraftPreviews(result.images);
+    })
+    .catch((err) => {
+      if (active) setPreviewError(err.message);
+    });
+
+  return () => {
+    active = false;
+  };
+}, [accessToken, draftImages]);
 
   async function handleSaveDraft({ description, images }) {
     const existingImages = club.draft_images || [];
@@ -97,21 +123,37 @@ export default function ClubDescriptionPage({ accessToken }) {
   if (error) return <p role="alert">{error}</p>;
 
   return (
-    <main>
-      <h1>{club.name}</h1>
+    <main className="page description-editor-page">
+      <h1 className="page-title">{club.name}</h1>
+	{previewError && <p role="alert">{previewError}</p>}
 
       <ClubDescriptionEditor
     	key={club.id}
     	initialDescription={club.draft_description}
     	initialImages={club.draft_images || []}
-    	onSaveDraft={handleSaveDraft}
+        draftPreviews={draftPreviews}
+	onSaveDraft={handleSaveDraft}
     	onPublish={handlePublish}
     	onRemoveSavedImage={handleRemoveSavedImage}
 	/>
 
-      <section>
+      <section className="published-description-panel club-description">
         <h2>Currently Published Description</h2>
-        <p>{club.published_description || 'No description published yet.'}</p>
+
+        <p>
+          {club.published_description || 'No description published yet.'}
+        </p>
+
+        <div className="club-images">
+          {(club.published_images || []).map((url) => (
+            <img
+              key={url}
+              src={url}
+              alt="Published club image"
+              style={{ maxWidth: '250px' }}
+            />
+          ))}
+        </div>
       </section>
     </main>
   );

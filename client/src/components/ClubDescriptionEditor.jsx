@@ -1,16 +1,38 @@
-
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_IMAGES = 10;
+
+function LocalImagePreview({ file }) {
+  const [url, setUrl] = useState('');
+
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(file);
+    setUrl(objectUrl);
+
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+
+  return url ? (
+    <img
+      src={url}
+      alt={file.name}
+      style={{ maxWidth: '200px' }}
+    />
+  ) : null;
+}
 
 export default function ClubDescriptionEditor({
-    initialDescription = '',
-    initialImages = [],
-    onSaveDraft,
-    onPublish,
-    onRemoveSavedImage,
+  initialDescription = '',
+  initialImages = [],
+  draftPreviews = [],
+  onSaveDraft,
+  onPublish,
+  onRemoveSavedImage,
 }) {
-  const [description, setDescription] = useState(initialDescription);
+  const [description, setDescription] =
+    useState(initialDescription);
+
   const [images, setImages] = useState([]);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -18,31 +40,53 @@ export default function ClubDescriptionEditor({
 
   function handleImageChange(event) {
     setError('');
+    setMessage('');
 
     const files = Array.from(event.target.files);
+    event.target.value = '';
+
+    if (
+      initialImages.length + images.length + files.length
+      > MAX_IMAGES
+    ) {
+      setError('A maximum of 10 images is allowed.');
+      return;
+    }
 
     for (const file of files) {
       if (!['image/jpeg', 'image/png'].includes(file.type)) {
         setError('Only JPG and PNG images are allowed.');
-        event.target.value = '';
         return;
       }
 
       if (file.size > MAX_IMAGE_SIZE) {
         setError('Each image must be 5 MB or smaller.');
-        event.target.value = '';
         return;
       }
     }
 
     setImages((previous) => [...previous, ...files]);
-    event.target.value = '';
   }
 
   function removeImage(index) {
     setImages((previous) =>
       previous.filter((_, i) => i !== index)
     );
+  }
+
+  async function handleRemoveSaved(path) {
+    setError('');
+    setMessage('');
+    setLoading(true);
+
+    try {
+      await onRemoveSavedImage(path);
+      setMessage('Draft image removed.');
+    } catch (err) {
+      setError(err.message || 'Could not remove image.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleSave() {
@@ -52,6 +96,7 @@ export default function ClubDescriptionEditor({
 
     try {
       await onSaveDraft({ description, images });
+      setImages([]);
       setMessage('Draft saved successfully.');
     } catch (err) {
       setError(err.message || 'Could not save draft.');
@@ -75,68 +120,109 @@ export default function ClubDescriptionEditor({
     }
   }
 
+  const hasUnsavedChanges =
+    description !== initialDescription ||
+    images.length > 0;
+
   return (
     <section>
       <h2>Club Description Editor</h2>
 
-      <label htmlFor="club-description">Description</label>
+      <label htmlFor="club-description">
+        Description
+      </label>
 
       <textarea
         id="club-description"
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         rows={8}
+        disabled={loading}
         placeholder="Tell students about your club..."
       />
 
       <h3>Images</h3>
-	
-	{initialImages.length > 0 && (
-    	  <div>
-            <h4>Saved Draft Images</h4>
-            <ul>
-              {initialImages.map((path) => (
-                <li key={path}>
-                    <span>{path.split('/').pop()}</span>
-                    <button
-                        type="button"
-                        disabled={loading}
-                        onClick={() => onRemoveSavedImage(path)}
-                    >
-                        Remove
-                    </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-	)}
 
+      {initialImages.length > 0 && (
+        <div>
+          <h4>Saved Draft Images</h4>
+
+          <ul>
+            {initialImages.map((path) => {
+              const preview = draftPreviews.find(
+                (image) => image.path === path
+              );
+
+              return (
+                <li key={path}>
+                  {preview?.url ? (
+                    <img
+                      src={preview.url}
+                      alt="Saved draft image"
+                      style={{ maxWidth: '200px' }}
+                    />
+                  ) : (
+                    <span>{path.split('/').pop()}</span>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleRemoveSaved(path)}
+                  >
+                    Remove
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
 
       <input
         type="file"
         accept=".jpg,.jpeg,.png"
         multiple
+        disabled={loading}
         onChange={handleImageChange}
       />
 
-      <p>Accepted formats: JPG, PNG. Maximum size: 5 MB per image.</p>
+      <p>
+        Accepted formats: JPG, PNG.
+        Maximum size: 5 MB per image.
+        Maximum 10 images.
+      </p>
 
-      <ul>
-        {images.map((file, index) => (
-          <li key={`${file.name}-${index}`}>
-            {file.name}
-            <button
-              type="button"
-              onClick={() => removeImage(index)}
-            >
-              Remove
-            </button>
-          </li>
-        ))}
-      </ul>
+      {images.length > 0 && (
+        <div>
+          <h4>New Images</h4>
+
+          <ul>
+            {images.map((file, index) => (
+              <li key={`${file.name}-${index}`}>
+                <LocalImagePreview file={file} />
+
+                <p>{file.name}</p>
+
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => removeImage(index)}
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
+
+      {hasUnsavedChanges && (
+        <p>Save your changes before publishing.</p>
+      )}
 
       <button
         type="button"
@@ -149,7 +235,7 @@ export default function ClubDescriptionEditor({
       <button
         type="button"
         onClick={handlePublish}
-        disabled={loading}
+        disabled={loading || hasUnsavedChanges}
       >
         Publish Saved Draft
       </button>

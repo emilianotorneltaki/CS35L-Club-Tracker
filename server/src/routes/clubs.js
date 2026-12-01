@@ -149,33 +149,82 @@ router.put('/description/draft', async (req, res) => {
 });
 
 router.post('/description/publish', async (req, res) => {
+  const uploadedPaths = [];
+
   try {
     const club = await getAuthenticatedClub(req, res);
     if (!club) return;
+
+    const publishedImages = [];
+
+    for (const draftPath of club.draft_images || []) {
+      const { data: image, error: downloadError } =
+        await supabase.storage
+          .from(DRAFT_BUCKET)
+          .download(draftPath);
+
+      if (downloadError) throw downloadError;
+
+      const extension = draftPath.endsWith('.png')
+        ? 'png'
+        : 'jpg';
+
+      const contentType = extension === 'png'
+        ? 'image/png'
+        : 'image/jpeg';
+
+      const publishedPath =
+        `${club.id}/${crypto.randomUUID()}.${extension}`;
+
+      const { error: uploadError } =
+        await supabase.storage
+          .from(PUBLISHED_BUCKET)
+          .upload(publishedPath, image, {
+            contentType,
+            upsert: false,
+          });
+
+      if (uploadError) throw uploadError;
+
+      uploadedPaths.push(publishedPath);
+
+      const { data: publicData } = supabase.storage
+        .from(PUBLISHED_BUCKET)
+        .getPublicUrl(publishedPath);
+
+      publishedImages.push(publicData.publicUrl);
+    }
 
     const { data, error } = await supabase
       .from('clubs')
       .update({
         published_description: club.draft_description,
-        published_images: club.draft_images,
+        published_images: publishedImages,
       })
       .eq('id', club.id)
       .select('id, published_description, published_images')
       .single();
 
-    if (error) {
-      return res.status(500).json({ error: error.message });
-    }
+    if (error) throw error;
 
-    res.json({
+    return res.json({
       message: 'Description published successfully.',
       club: data,
     });
   } catch (error) {
-    res.status(500).json({ error: 'Could not publish description.' });
+    if (uploadedPaths.length > 0) {
+      await supabase.storage
+        .from(PUBLISHED_BUCKET)
+        .remove(uploadedPaths);
+    }
+
+    console.error('Publish failed:', error.message);
+
+    return res.status(500).json({
+      error: 'Could not publish description.',
+    });
   }
 });
-
 
 router.get('/description', async (req, res) => {
   try {
@@ -199,6 +248,37 @@ router.get('/description', async (req, res) => {
 
 
 const DRAFT_BUCKET = 'club-drafts';
+const PUBLISHED_BUCKET = 'club-images';
+
+router.get('/description/images', async (req, res) => {
+  try {
+    const club = await getAuthenticatedClub(req, res);
+    if (!club) return;
+
+    const paths = club.draft_images || [];
+
+    if (paths.length === 0) {
+      return res.json({ images: [] });
+    }
+
+    const { data, error } = await supabase.storage
+      .from(DRAFT_BUCKET)
+      .createSignedUrls(paths, 3600);
+
+    if (error) throw error;
+
+    return res.json({
+      images: data.map((image) => ({
+        path: image.path,
+        url: image.signedUrl,
+      })),
+    });
+  } catch (error) {
+    return res.status(500).json({
+      error: 'Could not load draft images.',
+    });
+  }
+});
 
 function detectImageType(buffer) {
   if (
@@ -300,7 +380,6 @@ router.post('/description/images', async (req, res) => {
     });
   }
 });
-
 
 
 // Students only ever see the published version of a club's info (see MH8),

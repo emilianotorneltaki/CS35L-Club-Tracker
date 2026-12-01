@@ -159,3 +159,93 @@ button:disabled {
   font-size: 32px;
   margin: 0 0 24px;
 }
+
+/* Club description editor (MH8) */
+.description-editor-page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.description-editor-page section {
+  padding: 24px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.description-editor-page section h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.description-editor-page label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-h);
+  font-weight: 500;
+}
+
+.description-editor-page textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+  resize: vertical;
+  min-height: 160px;
+}
+
+.description-editor-page textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.description-editor-page input[type="file"] {
+  display: block;
+  max-width: 100%;
+  margin: 12px 0;
+  font: inherit;
+}
+
+.description-editor-page button {
+  margin: 8px 8px 0 0;
+}
+
+.description-editor-page ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.description-editor-page li {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.description-editor-page li img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.description-editor-page [role="alert"] {
+  color: #d92d20;
+}
+
+.description-editor-page [role="status"] {
+  color: #16a34a;
+}
+
+.published-description-panel {
+  margin-top: 24px;
+}

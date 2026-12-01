@@ -53,6 +53,13 @@ export default function ClubPage() {
     content = (
       <article className="club-page">
         <h1 className="page-title">{club.name}</h1>
+        {isOwner && (
+          <p>
+            <Link to="/club/description">
+              Edit Club Description
+            </Link>
+          </p>
+        )}
         <section className="club-description">
           {club.description ? (
             <p>{club.description}</p>

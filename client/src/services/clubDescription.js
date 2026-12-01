@@ -72,3 +72,7 @@ export async function uploadClubImages(token, images) {
 
   return data.paths;
 }
+
+export function getDraftImagePreviews(token) {
+  return request('/api/clubs/description/images', token);
+}

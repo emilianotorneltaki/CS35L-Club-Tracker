@@ -14,7 +14,12 @@ export default function Dashboard() {
           <Link to="/club/recruitment">Recruitment settings</Link>
         </nav>
       ) : (
-        <p>Your saved and submitted club applications will show up here.</p>
+        <>
+          <p>Your saved and submitted club applications will show up here.</p>
+          <p>
+            <Link to="/saved" className="button-link">Saved clubs</Link>
+          </p>
+        </>
       )}
       <button onClick={logout}>Log out</button>
     </main>

@@ -12,6 +12,7 @@ import Dashboard from './pages/Dashboard.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
 import RecruitmentSettings from './pages/RecruitmentSettings.jsx';
+import SavedClubs from './pages/SavedClubs.jsx';
 
 function App() {
   return (
@@ -37,6 +38,14 @@ function App() {
           element={
             <RequireAuth>
               <RecruitmentSettings />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/saved"
+          element={
+            <RequireAuth>
+              <SavedClubs />
             </RequireAuth>
           }
         />

@@ -1,5 +1,8 @@
 import express from 'express';
 import { supabase } from '../services/supabase.js';
+import { requireAuth } from '../middleware/requireAuth.js';
+import { validateLink } from '../utils/links.js';
+import { isClubAccount } from '../controllers/auth.js';
 
 const router = express.Router();
 
@@ -67,6 +70,7 @@ router.get('/', async (req, res) => {
   let clubs;
   if (!keyword) {
     const { data, error } = await supabase.from('clubs').select(PUBLIC_FIELDS);
+
     if (error) return res.status(500).json({ error: error.message });
     clubs = data;
   } else {
@@ -94,6 +98,77 @@ router.get('/', async (req, res) => {
   res.json(clubs);
 });
 
+// Saved clubs: only student accounts can save clubs. Runs after requireAuth.
+async function requireStudent(req, res, next) {
+  try {
+    if (await isClubAccount(req.user.id)) {
+      return res.status(403).json({ error: 'Only student accounts can save clubs.' });
+    }
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+  next();
+}
+
+// Saved clubs: GET /api/clubs/saved
+// Returns the logged-in student's saved clubs, most recently saved first.
+// Must stay above GET /:id, or Express would treat "saved" as a club id.
+router.get('/saved', requireAuth, requireStudent, async (req, res) => {
+  const { data, error } = await supabase
+    .from('saved_clubs')
+    .select(`created_at, club:clubs(${PUBLIC_FIELDS})`)
+    .eq('user_id', req.user.id)
+    .order('created_at', { ascending: false });
+
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data.map((row) => row.club).filter(Boolean));
+});
+
+// Saved clubs: POST /api/clubs/:id/save
+// Saves a club for the logged-in student. Saving twice is not an error.
+router.post('/:id/save', requireAuth, requireStudent, async (req, res) => {
+  const { id } = req.params;
+  if (!UUID_RE.test(id)) {
+    return res.status(404).json({ error: 'Club not found' });
+  }
+
+  const { data: club, error: clubError } = await supabase
+    .from('clubs')
+    .select('id')
+    .eq('id', id)
+    .maybeSingle();
+  if (clubError) return res.status(500).json({ error: clubError.message });
+  if (!club) return res.status(404).json({ error: 'Club not found' });
+
+  const { error } = await supabase
+    .from('saved_clubs')
+    .insert({ user_id: req.user.id, club_id: id });
+  // 23505 = unique violation: the club was already saved, which is fine.
+  if (error && error.code !== '23505') {
+    return res.status(500).json({ error: error.message });
+  }
+
+  res.status(201).json({ saved: true });
+});
+
+// Saved clubs: DELETE /api/clubs/:id/save
+// Removes a club from the logged-in student's saved list.
+router.delete('/:id/save', requireAuth, requireStudent, async (req, res) => {
+  const { id } = req.params;
+  if (!UUID_RE.test(id)) {
+    return res.status(404).json({ error: 'Club not found' });
+  }
+
+  const { error } = await supabase
+    .from('saved_clubs')
+    .delete()
+    .eq('user_id', req.user.id)
+    .eq('club_id', id);
+  if (error) return res.status(500).json({ error: error.message });
+
+  res.json({ saved: false });
+});
+
 // MH4: GET /api/clubs/:id
 // Returns one club's public page info.
 router.get('/:id', async (req, res) => {
@@ -104,14 +179,59 @@ router.get('/:id', async (req, res) => {
 
   const { data, error } = await supabase
     .from('clubs')
-    .select(PUBLIC_FIELDS)
+    .select(`${PUBLIC_FIELDS}, links:club_links(id, type, url)`) //SH7: pulls the links from the database
     .eq('id', id)
+    .order('created_at', { referencedTable: 'club_links' })
     .maybeSingle();
 
   if (error) return res.status(500).json({ error: error.message });
   if (!data) return res.status(404).json({ error: 'Club not found' });
   res.json(data);
 });
+
+// SH7: POST /api/clubs/:id/links
+// Club accounts use to add a website or social media link.
+router.post('/:id/links', requireAuth, async (req, res) => {
+  const { id } = req.params;
+  if (!UUID_RE.test(id)) {
+    return res.status(404).json({ error: 'Club not found' });
+  }
+
+  // Only the account that owns this club may add links to it.
+  const { data: club, error: clubError } = await supabase
+    .from('clubs')
+    .select('id, owner_id')
+    .eq('id', id)
+    .maybeSingle();
+  if (clubError) return res.status(500).json({ error: clubError.message });
+  if (!club) return res.status(404).json({ error: 'Club not found' });
+  if (club.owner_id !== req.user.id) {
+    return res.status(403).json({ error: 'You can only add links to your own club.' });
+  }
+
+  // Invalid link: send the reason back and save nothing.
+  const { type, url } = req.body ?? {};
+  const result = validateLink(type, url);
+  if (result.error) {
+    return res.status(400).json({ error: result.error });
+  }
+
+  const { data: link, error: insertError } = await supabase
+    .from('club_links')
+    .insert({ club_id: id, type, url: result.url })
+    .select('id, type, url')
+    .single();
+  if (insertError) {
+    // 23505 = Postgres "unique violation" (the same link was already added)
+    if (insertError.code === '23505') {
+      return res.status(409).json({ error: 'That link is already on your club page.' });
+    }
+    return res.status(500).json({ error: insertError.message });
+  }
+
+  res.status(201).json(link);
+});
+
 
 // Instead of modules.export = router since we are already using imports in index.js, let's keep it consistent
 export default router;

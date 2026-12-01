@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import ClubCard from '../components/ClubCard.jsx';
 import { searchClubs } from '../api/clubs.js';
+import { useAuth } from '../auth/AuthContext.js';
 
 const DEBOUNCE_MS = 300;
 
 // MH3: search clubs by keyword (matches name or description).
 export default function SearchPage() {
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('q') ?? '';
   const [text, setText] = useState(query);
@@ -41,6 +43,11 @@ export default function SearchPage() {
 
   return (
     <main className="page">
+      {user && !user.clubId && (
+        <Link to="/saved" className="button-link saved-clubs-link">
+          Saved clubs
+        </Link>
+      )}
       <h1 className="page-title">Find a club</h1>
 
       <form className="search-bar" role="search" onSubmit={(e) => e.preventDefault()}>

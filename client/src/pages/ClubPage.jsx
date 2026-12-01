@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { getClub } from '../api/clubs.js';
 import { useAuth } from '../auth/AuthContext.js';
 import AddLinkForm from '../components/AddLinkForm.jsx';
+import SaveClubButton from '../components/SaveClubButton.jsx';
 import { linkLabel } from '../linkTypes.js';
 
 // MH4: a club's page, showing its name and published description.
@@ -60,6 +61,7 @@ export default function ClubPage() {
             </Link>
           </p>
         )}
+        <SaveClubButton clubId={club.id} />
         <section className="club-description">
           {club.description ? (
             <p>{club.description}</p>

@@ -10,6 +10,7 @@ import AuthCallback from './pages/AuthCallback.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
+import SavedClubs from './pages/SavedClubs.jsx';
 import ClubDescriptionPage from './pages/ClubDescriptionPage.jsx';
 import { useAuth } from './auth/AuthContext.js';
 
@@ -37,28 +38,28 @@ function App() {
             />
 
             <Route
-                path="/club/description"
-                element={
-                    <RequireAuth>
-                        {user?.clubId ? (
-                            <ClubDescriptionPage accessToken={token} />
-                        ) : (
-                            <Navigate to="/dashboard" replace />
-                        )}
-                    </RequireAuth>
-                }
+              path="/club/description"
+              element={
+                <RequireAuth>
+                  {user?.clubId ? (
+                     <ClubDescriptionPage accessToken={token} />
+                  ) : (
+                     <Navigate to="/dashboard" replace />
+                  )}
+                </RequireAuth>
+              }
             />
-
             <Route
-                path="*"
-                element={
-                    <main className="page">
-                        <p className="status">Page not found</p>
-                    </main>
-                }
+              path="/saved"
+              element={
+                <RequireAuth>
+                  <SavedClubs />
+                </RequireAuth>
+              }
             />
-        </Routes>
-    );
+        <Route path="*" element={<main className="page"><p className="status">Page not found</p></main>} />
+      </Routes>
+  );
 }
 
 export default App;

@@ -42,3 +42,16 @@ export function uploadClubLogo(clubId, file, token) {
     token,
   });
 }
+
+// Saved clubs: the logged-in student's saved clubs, newest first.
+export function getSavedClubs(token) {
+  return api('/clubs/saved', { token });
+}
+
+export function saveClub(clubId, token) {
+  return api(`/clubs/${encodeURIComponent(clubId)}/save`, { method: 'POST', token });
+}
+
+export function unsaveClub(clubId, token) {
+  return api(`/clubs/${encodeURIComponent(clubId)}/save`, { method: 'DELETE', token });
+}

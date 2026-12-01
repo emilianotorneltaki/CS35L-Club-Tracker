@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { getClub } from '../api/clubs.js';
 import { useAuth } from '../auth/AuthContext.js';
 import AddLinkForm from '../components/AddLinkForm.jsx';
+import SaveClubButton from '../components/SaveClubButton.jsx';
 import { linkLabel } from '../linkTypes.js';
 import LogoUploadForm from '../components/LogoUploadForm.jsx';
 import ClubLogo from '../components/ClubLogo.jsx';
@@ -66,6 +67,8 @@ export default function ClubPage() {
             <h1 className="page-title">{club.name}</h1>
         </header>
         {isOwner && <LogoUploadForm clubId={club.id} onUploaded={handleLogoUploaded} />}
+        
+        <SaveClubButton clubId={club.id} />
         <section className="club-description">
           {club.description ? (
             <p>{club.description}</p>

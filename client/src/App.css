@@ -413,3 +413,45 @@ button.secondary {
 .save-club {
   margin: 0 0 16px;
 }
+
+/* SH5: deadline notifications on the student dashboard */
+.deadline-notifications {
+  margin: 0 auto 24px;
+  max-width: 520px;
+  text-align: left;
+}
+.deadline-notifications ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.deadline-notification {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+  text-decoration: none;
+}
+.deadline-notification:hover {
+  border-color: var(--accent);
+}
+.deadline-club {
+  font-weight: 600;
+}
+.deadline-name {
+  grid-column: 1;
+  color: var(--text);
+}
+.deadline-time {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--accent);
+  font-weight: 600;
+}

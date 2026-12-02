@@ -1,24 +1,50 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getDeadlineNotifications } from '../api/notifications.js';
+import {
+  getDeadlineNotifications,
+  getNotificationSettings,
+  updateNotificationSettings,
+} from '../api/notifications.js';
 import { useAuth } from '../auth/AuthContext.js';
 import { timeLeftLabel, upcomingDeadlines } from '../lib/deadlines.js';
 
 // SH5: deadlines for the student's saved clubs that are due within 48 hours.
 // Each one links to the club's page with that deadline marked for highlighting.
+// The student can turn these notifications off and back on.
 export default function DeadlineNotifications() {
   const { token } = useAuth();
   const [result, setResult] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
-    getDeadlineNotifications(token)
-      .then((items) => !cancelled && setResult({ items, error: null }))
-      .catch((err) => !cancelled && setResult({ items: [], error: err.message }));
+    Promise.all([getNotificationSettings(token), getDeadlineNotifications(token)])
+      .then(([settings, items]) => {
+        if (!cancelled) setResult({ enabled: settings.deadlineNotifications, items, error: null });
+      })
+      .catch((err) => {
+        if (!cancelled) setResult({ enabled: false, items: [], error: err.message });
+      });
     return () => {
       cancelled = true;
     };
   }, [token]);
+
+  async function toggle(enabled) {
+    setSaving(true);
+    setSaveError('');
+    try {
+      await updateNotificationSettings(token, { deadlineNotifications: enabled });
+      // Turning them back on needs a fresh list: the server sent none while off.
+      const items = enabled ? await getDeadlineNotifications(token) : [];
+      setResult({ enabled, items, error: null });
+    } catch (err) {
+      setSaveError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   if (!result) return null;
   if (result.error) {
@@ -30,8 +56,24 @@ export default function DeadlineNotifications() {
 
   return (
     <section className="deadline-notifications" aria-label="Upcoming deadlines">
-      <h2>Upcoming deadlines</h2>
-      {deadlines.length === 0 ? (
+      <div className="deadline-header">
+        <h2>Upcoming deadlines</h2>
+        <label className="deadline-toggle">
+          <input
+            type="checkbox"
+            checked={result.enabled}
+            disabled={saving}
+            onChange={(e) => toggle(e.target.checked)}
+          />
+          Notify me
+        </label>
+      </div>
+      {saveError && (
+        <p className="status error" role="alert">Couldn’t save your setting: {saveError}</p>
+      )}
+      {!result.enabled ? (
+        <p className="status">Deadline notifications are off.</p>
+      ) : deadlines.length === 0 ? (
         <p className="status">No deadlines in the next 48 hours for your saved clubs.</p>
       ) : (
         <ul>

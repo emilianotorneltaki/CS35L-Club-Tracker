@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "nodemon src/index.js",
     "install:all": "npm install && npm --prefix client install && npm --prefix server install",
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",

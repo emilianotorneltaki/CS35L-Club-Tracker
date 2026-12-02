@@ -3,6 +3,7 @@ import { supabase } from '../services/supabase.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validateLink } from '../utils/links.js';
 import { isClubAccount } from '../controllers/auth.js';
+import { validateApplication } from '../utils/application.js';
 
 const router = express.Router();
 
@@ -232,6 +233,49 @@ router.post('/:id/links', requireAuth, async (req, res) => {
   res.status(201).json(link);
 });
 
+// MH9: PUT /api/clubs/:id/application
+// Club accounts set their application link, status, and explanation.
+router.put('/:id/application', requireAuth, async (req, res) => {
+  const { id } = req.params;
+  if (!UUID_RE.test(id)) {
+    return res.status(404).json({ error: 'Club not found' });
+  }
+ 
+  // Check the input before touching the database.
+  const result = validateApplication(req.body ?? {});
+  if (result.error) {
+    return res.status(400).json({ error: result.error });
+  }
+ 
+  // Only the account that owns this club may change its settings.
+  const { data: club, error: clubError } = await supabase
+    .from('clubs')
+    .select('id, owner_id')
+    .eq('id', id)
+    .maybeSingle();
+  if (clubError) {
+    return res.status(500).json({ error: clubError.message });
+  }
+
+  if (!club) {
+    return res.status(404).json({ error: 'Club not found' });
+  }
+
+  if (club.owner_id !== req.user.id) {
+    return res.status(403).json({ error: 'You can only edit your own club.' });
+  }
+ 
+  // Return only public fields.
+  const { data: updated, error: updateError } = await supabase
+    .from('clubs')
+    .update(result.value)
+    .eq('id', id)
+    .select(PUBLIC_FIELDS)
+    .single();
+  if (updateError) return res.status(500).json({ error: updateError.message });
+ 
+  res.json(updated);
+});
 
 // Instead of modules.export = router since we are already using imports in index.js, let's keep it consistent
 export default router;

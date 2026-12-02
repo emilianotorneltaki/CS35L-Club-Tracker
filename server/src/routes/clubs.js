@@ -1,7 +1,9 @@
 import express from 'express';
+import crypto from 'node:crypto';
 import { supabase } from '../services/supabase.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validateLink } from '../utils/links.js';
+import { parseLogo, detectImageType, squareLogo } from '../middleware/uploadLogo.js';
 import { isClubAccount } from '../controllers/auth.js';
 import { validateApplication } from '../utils/application.js';
 
@@ -51,7 +53,8 @@ const PUBLIC_FIELDS = `
   images:published_images,
   application_url,
   application_status,
-  status_reason
+  status_reason,
+  logo_url
 `;
 
 const UUID_RE =
@@ -60,6 +63,18 @@ const UUID_RE =
 // Escape LIKE wildcards so a search for "100%" matches the literal text.
 function likePattern(keyword) {
   return `%${keyword.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+}
+
+// SH6: logos in Supabase Storage bucket
+const LOGO_BUCKET = 'club-logos';
+const MIME_TYPES = { png: 'image/png', jpg: 'image/jpeg' };
+
+// Turn a logo's public URL back into its path inside the bucket (needed to delete it).
+// Returns null for anything that isn't one of our Storage URLs.
+function logoPathFromUrl(url) {
+  const marker = `/storage/v1/object/public/${LOGO_BUCKET}/`;
+  const i = url ? url.indexOf(marker) : -1;
+  return i === -1 ? null : url.slice(i + marker.length);
 }
 
 // MH3: GET /api/clubs?q=keyword
@@ -231,6 +246,62 @@ router.post('/:id/links', requireAuth, async (req, res) => {
   }
 
   res.status(201).json(link);
+});
+
+// SH6: upload logo
+router.post('/:id/logo', requireAuth, async (req, res) => {
+  const { id } = req.params;
+
+  // Ownership check, similar to SH7
+  const { data: club, error: clubError } = await supabase
+    .from('clubs')
+    .select('id, owner_id, logo_url')
+    .eq('id', id)
+    .maybeSingle();
+  if (clubError) return res.status(500).json({ error: clubError.message });
+  if (!club) return res.status(404).json({ error: 'Club not found.' });
+  if (club.owner_id !== req.user.id) {
+    return res.status(403).json({ error: 'You can only change you club\'s logo.' });
+  }
+
+  // Read and valdiate file
+  const uploadError = await parseLogo(req, res);
+  const type = req.file && detectImageType(req.file.buffer);
+  if (uploadError || !type) {
+    return res.status(400).json({ error: 'Invalid file type or size.' });
+  }
+  let logoBuffer;
+  try {
+    logoBuffer = await squareLogo(req.file.buffer, type);
+  } catch {
+    return res.status(400).json({ error: 'Invalid file type or size. '});
+  }
+
+  // Upload path in storage under random name
+  const filepath = `${id}/${crypto.randomUUID()}.${type}`;
+  const { error: storageError } = await supabase.storage
+    .from(LOGO_BUCKET)
+    .upload(filepath, logoBuffer, {contentType: MIME_TYPES[type] });
+  if (storageError) return res.status(500).json({ error: storageError.message });
+  const { data: {publicUrl: logoUrl } } = supabase.storage
+    .from(LOGO_BUCKET)
+    .getPublicUrl(filepath);
+  
+    // Point club logo to new file
+    const { error: updateError } = await supabase.from('clubs').update({ logo_url: logoUrl }).eq('id', id);
+    if (updateError) {
+      await supabase.storage.from(LOGO_BUCKET).remove([filepath]);
+      return res.status(500).json({ error: updateError.message });
+    }
+
+    // Delete prev logo
+    const oldPath = logoPathFromUrl(club.logo_url);
+    if (oldPath) {
+      const { error: removeError } = await supabase.storage.from(LOGO_BUCKET).remove([oldPath]);
+      if (removeError) console.error('Could not delete old logo:', removeError.message);
+    }
+
+  res.status(200).json({ logo_url: logoUrl });
 });
 
 // MH9: PUT /api/clubs/:id/application

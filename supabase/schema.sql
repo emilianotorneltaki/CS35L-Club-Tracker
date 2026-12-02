@@ -11,7 +11,8 @@ create table if not exists public.clubs (
   application_status text not null default 'not_accepting'
     check (application_status in ('accepting', 'not_accepting')),
   status_reason text
-    check (status_reason is null or char_length(status_reason) <= 100)
+    check (status_reason is null or char_length(status_reason) <= 100),
+  logo_url text
 );
 
 -- Checks club names are unique (ignoring case)
@@ -46,3 +47,11 @@ create table if not exists public.saved_clubs (
 );
 
 alter table public.saved_clubs enable row level security;
+
+-- SH6: url for logo picture --
+alter table public.clubs add column if not exists logo_url text;
+
+-- SH6: Storage bucket for club logos
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('club-logos', 'club-logos', true, 2097152, array['image/png', 'image/jpeg']) -- 2097152 is 2MB (2*1024*1024) which is the file limit size we chose--
+on conflict (id) do nothing;

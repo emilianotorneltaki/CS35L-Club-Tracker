@@ -32,6 +32,17 @@ export function addClubLink(clubId, { type, url }, token) {
   });
 }
 
+// SH6: adds club logo for club owner within session
+export function uploadClubLogo(clubId, file, token) {
+  const form = new FormData();
+  form.append('logo', file);
+  return api(`/clubs/${encodeURIComponent(clubId)}/logo`, {
+    method: 'POST',
+    body: form,
+    token,
+  });
+}
+
 // Saved clubs: the logged-in student's saved clubs, newest first.
 export function getSavedClubs(token) {
   return api('/clubs/saved', { token });

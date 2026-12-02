@@ -50,7 +50,7 @@ export default function LogoUploadForm({ clubId, onUploaded }) {
         <form className="logo-upload-form" onSubmit={ handleSubmit }>
             <label>
                 Club logo (JPG or PNG, 2MB max)
-                <input type="file" accept="image/png, image/jpg" onChange={ handleFileChange } />
+                <input type="file" accept="image/png, image/jpeg" onChange={ handleFileChange } />
             </label>
             {error && (
                 <p className="error" role="alert">

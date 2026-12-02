@@ -5,6 +5,8 @@ import { useAuth } from '../auth/AuthContext.js';
 import AddLinkForm from '../components/AddLinkForm.jsx';
 import SaveClubButton from '../components/SaveClubButton.jsx';
 import { linkLabel } from '../linkTypes.js';
+import LogoUploadForm from '../components/LogoUploadForm.jsx';
+import ClubLogo from '../components/ClubLogo.jsx';
 
 // MH4: a club's page, showing its name and published description.
 export default function ClubPage() {
@@ -18,6 +20,13 @@ export default function ClubPage() {
     setResult((prev) => ({
       ...prev,
       club: { ...prev.club, links: [...(prev.club.links ?? []), link] },
+    }));
+  }
+
+  function handleLogoUploaded(logoUrl) {
+    setResult((prev) => ({
+      ...prev,
+      club: {...prev.club, logo_url: logoUrl},
     }));
   }
 
@@ -53,7 +62,12 @@ export default function ClubPage() {
     const isOwner = Boolean(user?.clubId) && user.clubId === club.id;
     content = (
       <article className="club-page">
-        <h1 className="page-title">{club.name}</h1>
+        <header className='club-header'>
+            <ClubLogo name={club.name} logoUrl={club.logo_url} />
+            <h1 className="page-title">{club.name}</h1>
+        </header>
+        {isOwner && <LogoUploadForm clubId={club.id} onUploaded={handleLogoUploaded} />}
+        
         <SaveClubButton clubId={club.id} />
         <section className="club-description">
           {club.description ? (

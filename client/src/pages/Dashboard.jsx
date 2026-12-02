@@ -7,11 +7,19 @@ export default function Dashboard() {
   return (
     <main>
       <h1>Welcome, {user.name || user.email}</h1>
-      <p>Your saved and submitted club applications will show up here.</p>
-      {!user.clubId && (
-        <p>
-          <Link to="/saved" className="button-link">Saved clubs</Link>
-        </p>
+      {user.clubId ? (
+        <nav className="dashboard-links">
+          <Link to={`/clubs/${user.clubId}`}>View club page</Link>
+          <Link to={`/clubs/${user.clubId}?tab=timeline`}>Edit timeline</Link>
+          <Link to="/club/recruitment">Recruitment settings</Link>
+        </nav>
+      ) : (
+        <>
+          <p>Your saved and submitted club applications will show up here.</p>
+          <p>
+            <Link to="/saved" className="button-link">Saved clubs</Link>
+          </p>
+        </>
       )}
       <button onClick={logout}>Log out</button>
     </main>

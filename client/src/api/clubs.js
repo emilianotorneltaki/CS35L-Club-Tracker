@@ -55,3 +55,12 @@ export function saveClub(clubId, token) {
 export function unsaveClub(clubId, token) {
   return api(`/clubs/${encodeURIComponent(clubId)}/save`, { method: 'DELETE', token });
 }
+
+// MH9: save the club's application link, status, and explanation.
+export function updateApplication(clubId, settings, token) {
+  return api(`/clubs/${encodeURIComponent(clubId)}/application`, {
+    method: 'PUT',
+    body: settings,
+    token,
+  });
+}

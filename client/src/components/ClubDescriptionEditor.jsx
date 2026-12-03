@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const MAX_IMAGES = 10;
+const MAX_DESCRIPTION_LENGTH = 2000;
 
 function LocalImagePreview({ file }) {
   const [url, setUrl] = useState('');
@@ -54,7 +55,10 @@ export default function ClubDescriptionEditor({
     }
 
     for (const file of files) {
-      if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      const validExtension = /\.(jpe?g|png)$/i.test(file.name);
+      const validMimeType = ['image/jpeg', 'image/png'].includes(file.type);
+
+      if (!validExtension && !validMimeType) {
         setError('Only JPG and PNG images are allowed.');
         return;
       }
@@ -92,6 +96,12 @@ export default function ClubDescriptionEditor({
   async function handleSave() {
     setError('');
     setMessage('');
+
+    if (description.length > MAX_DESCRIPTION_LENGTH) {
+      setError(`Description must be ${MAX_DESCRIPTION_LENGTH} characters or fewer.`);
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -128,18 +138,27 @@ export default function ClubDescriptionEditor({
     <section>
       <h2>Club Description Editor</h2>
 
-      <label htmlFor="club-description">
-        Description
+        <label htmlFor="club-description">
+        Description (maximum {MAX_DESCRIPTION_LENGTH} characters)
       </label>
 
       <textarea
         id="club-description"
         value={description}
         onChange={(e) => setDescription(e.target.value)}
+        maxLength={MAX_DESCRIPTION_LENGTH}
+        aria-describedby="description-character-count"
         rows={8}
         disabled={loading}
         placeholder="Tell students about your club..."
       />
+
+      <p
+        id="description-character-count"
+        className="description-character-count"
+      >
+        {description.length}/{MAX_DESCRIPTION_LENGTH} characters
+      </p>
 
       <h3>Images</h3>
 
@@ -235,7 +254,11 @@ export default function ClubDescriptionEditor({
       <button
         type="button"
         onClick={handlePublish}
-        disabled={loading || hasUnsavedChanges}
+        disabled={
+          loading ||
+          hasUnsavedChanges ||
+          description.length > MAX_DESCRIPTION_LENGTH
+        }
       >
         Publish Saved Draft
       </button>

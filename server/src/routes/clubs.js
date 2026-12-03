@@ -7,6 +7,7 @@ import { validateLink } from '../utils/links.js';
 import { isClubAccount } from '../controllers/auth.js';
 
 const router = express.Router();
+const MAX_DESCRIPTION_LENGTH = 2000;
 
 router.post('/signup', async (req, res) => {
     const { name, email, password} = req.body;
@@ -94,6 +95,12 @@ router.put('/description/draft', async (req, res) => {
       });
     }
 
+    if (description.length > MAX_DESCRIPTION_LENGTH) {
+      return res.status(400).json({
+        error: `Description must be ${MAX_DESCRIPTION_LENGTH} characters or fewer.`,
+      });
+    }
+
     if (images !== undefined) {
       if (
     	!Array.isArray(images) ||
@@ -151,10 +158,21 @@ router.put('/description/draft', async (req, res) => {
 
 router.post('/description/publish', async (req, res) => {
   const uploadedPaths = [];
+  let databaseUpdated = false;
 
   try {
     const club = await getAuthenticatedClub(req, res);
     if (!club) return;
+
+    if (club.draft_description.length > MAX_DESCRIPTION_LENGTH) {
+      return res.status(400).json({
+        error: `Description must be ${MAX_DESCRIPTION_LENGTH} characters or fewer.`,
+      });
+    }
+
+    const oldPublishedPaths = (club.published_images || [])
+      .map((url) => getPublishedImagePath(url, club.id))
+      .filter(Boolean);
 
     const publishedImages = [];
 
@@ -208,12 +226,38 @@ router.post('/description/publish', async (req, res) => {
 
     if (error) throw error;
 
+    databaseUpdated = true;
+
+    const obsoletePaths = oldPublishedPaths.filter(
+      (path) => !uploadedPaths.includes(path)
+    );
+
+    if (obsoletePaths.length > 0) {
+      try {
+        const { error: cleanupError } = await supabase.storage
+          .from(PUBLISHED_BUCKET)
+          .remove(obsoletePaths);
+
+        if (cleanupError) {
+          console.error(
+            'Old published image cleanup failed:',
+            cleanupError.message
+          );
+        }
+      } catch (cleanupError) {
+        console.error(
+          'Old published image cleanup failed:',
+          cleanupError.message
+        );
+      }
+    }
+
     return res.json({
       message: 'Description published successfully.',
       club: data,
     });
   } catch (error) {
-    if (uploadedPaths.length > 0) {
+    if (!databaseUpdated && uploadedPaths.length > 0) {
       await supabase.storage
         .from(PUBLISHED_BUCKET)
         .remove(uploadedPaths);
@@ -250,6 +294,26 @@ router.get('/description', async (req, res) => {
 
 const DRAFT_BUCKET = 'club-drafts';
 const PUBLISHED_BUCKET = 'club-images';
+
+function getPublishedImagePath(url, clubId) {
+  if (typeof url !== 'string') return null;
+
+  const { data } = supabase.storage
+    .from(PUBLISHED_BUCKET)
+    .getPublicUrl(`${clubId}/`);
+
+  const prefix = data.publicUrl;
+
+  if (!url.startsWith(prefix)) return null;
+
+  const filename = url.slice(prefix.length);
+
+  if (!/^[a-f0-9-]+\.(jpg|png)$/.test(filename)) {
+    return null;
+  }
+
+  return `${clubId}/${filename}`;
+}
 
 router.get('/description/images', async (req, res) => {
   try {
@@ -334,9 +398,9 @@ router.post('/description/images', async (req, res) => {
         const validated = files.map((file) => {
           const detected = detectImageType(file.buffer);
 
-          if (!detected || detected.mime !== file.mimetype) {
+          if (!detected) {
             throw new Error(
-              'Only valid JPG and PNG images are allowed.'
+              `${file.originalname}: Only valid JPG and PNG images are allowed.`
             );
           }
 

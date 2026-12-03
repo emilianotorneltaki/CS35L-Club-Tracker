@@ -46,3 +46,33 @@ create table if not exists public.saved_clubs (
 );
 
 alter table public.saved_clubs enable row level security;
+-- MH8: Storage buckets for club description images.
+-- Draft images are private; published images are publicly accessible.
+-- Both buckets accept JPG and PNG images up to 5 MB.
+
+insert into storage.buckets (
+  id,
+  name,
+  public,
+  file_size_limit,
+  allowed_mime_types
+)
+values
+  (
+    'club-drafts',
+    'club-drafts',
+    false,
+    5242880,
+    array['image/jpeg', 'image/png']
+  ),
+  (
+    'club-images',
+    'club-images',
+    true,
+    5242880,
+    array['image/jpeg', 'image/png']
+  )
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;

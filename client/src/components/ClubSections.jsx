@@ -10,10 +10,8 @@ const TABS = [
   { id: 'positions', label: 'Open Positions' },
 ];
 
-// The "Timeline" and "Open Positions" tabs on a club's page, shown only to
-// the club's own account (SH8, SH9): it adds events here and edits positions
-// in place. Showing these tabs to students is SH1, which isn't built yet.
-// Until then students see nothing here.
+// SH1: Students can view a club's timeline and open positions.
+// SH8, SH9: Club owners can also add events and edit positions.
 export default function ClubSections({ clubId }) {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -25,7 +23,6 @@ export default function ClubSections({ clubId }) {
   const canEdit = Boolean(user?.clubId) && user.clubId === clubId;
 
   useEffect(() => {
-    if (!canEdit) return;
     const controller = new AbortController();
     const { signal } = controller;
     Promise.all([getClubEvents(clubId, signal), getClubPositions(clubId, signal)])
@@ -36,7 +33,7 @@ export default function ClubSections({ clubId }) {
         }
       });
     return () => controller.abort();
-  }, [clubId, canEdit]);
+  }, [clubId]);
 
   function selectTab(next) {
     setSearchParams(next === 'timeline' ? {} : { tab: next }, {
@@ -44,8 +41,6 @@ export default function ClubSections({ clubId }) {
       state: location.state, // keep the "back to search" info
     });
   }
-
-  if (!canEdit) return null;
 
   const loading = !result || result.clubId !== clubId;
 

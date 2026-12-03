@@ -2,16 +2,15 @@
 // Separated from routes so can be tested w/out server or db
 
 export const MAX_CLUB_CATEGORIES = 3;
-export const MAX_RECENT_SEARCHES = 5;
 
 // Parses category IDs. [5,1,5] or "5,1,5" -> [1,5]
 export function parseCategoryIds(raw) {
     const base = Array.isArray(raw) ? raw : String(raw ?? '').split(',');
     const parsed = base
-        .map( id => Number(String(id)).trim())
-        .filter( id => Number.isInteger(n) && n > 0 );
+        .map( id => Number(String(id).trim()))
+        .filter( id => Number.isInteger(id) && id > 0 );
     
-    return [...new Set(ids).sort((a,b) => a - b)];
+    return [...new Set(parsed)].sort((a,b) => a - b);
 }
 
 //Checks the categories a club picked, returns { value } or { error }.

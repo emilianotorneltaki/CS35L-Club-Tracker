@@ -109,14 +109,24 @@ alter table public.club_categories enable row level security;
 
 -- Enforce 3-category limit
 create or replace function public.enforce_max_club_categories()
+returns trigger
 language plpgsql as $$
 begin
   if (select count (*) from public.club_categories where club_id = new.club_id) >= 3 then
-    raise exception "A club can have at most 3 categories";
+    raise exception 'A club can have at most 3 categories';
   end if;
   return new;
 end $$;
 
-drop trigger if exists max_club_categories on public.club categories;
+drop trigger if exists max_club_categories on public.club_categories;
 create trigger max_club_categories before insert on public.club_categories
   for each row execute function public.enforce_max_club_categories();
+
+-- Seed the category list into database
+insert into public.categories (name) values
+  ('Academic'), ('Pre-professional'), ('Engineering & Tech'), ('Business & Finance'),
+  ('Arts & Design'), ('Performing Arts'), ('Cultural & Identity'), ('Service & Volunteering'),
+  ('Sports & Recreation'), ('Environment & Sustainability'), ('Health & Pre-med'),
+  ('Social'), ('Spiritual'), ('Politics & Advocacy')
+on conflict (name) do nothing;
+

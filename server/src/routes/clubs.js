@@ -6,6 +6,7 @@ import { validateLink } from '../utils/links.js';
 import { parseLogo, detectImageType, squareLogo } from '../middleware/uploadLogo.js';
 import { isClubAccount } from '../controllers/auth.js';
 import { validateApplication } from '../utils/application.js';
+import { parseCategoryIds, validateClubCategories, rankClubs } from '../utils/categories.js';
 
 const router = express.Router();
 
@@ -110,8 +111,36 @@ router.get('/', async (req, res) => {
     clubs = [...byId.values()];
   }
 
-  clubs.sort((a, b) => a.name.localeCompare(b.name));
-  res.json(clubs);
+  // NH1: narrows the keyword results to clubs of the categories if any categories selected
+  const categoryIds = parseCategoryIds(req.query.categories);
+  if (categoryIds.length === 0) { //If no categories selected, return soley based on compare
+      clubs.sort((a, b) => a.name.localeCompare(b.name));
+      return res.json(clubs);
+  }
+  if (clubs.length === 0) return res.json([]);
+
+  const clubIds = clubs.map(c => c.id);
+  const [tags, saves] = await Promise.all([
+    supabase
+      .from('club_categories')
+      .select('club_id', 'category_id')
+      .in('category_id', categoryIds)
+      .in('club_id', clubIds),
+    supabase.from('saved_clubs').select('club_id').in('club_id', clubIds)
+  ]);
+  const error = tags.error || saves.error;
+  if (error) return res.status(500).json({ error: error.message });
+
+  const categoryIdsByClub = new Map();
+  for (const {club_id, category_id } of tags.data) {
+    categoryIdsByClub.set(club_id, [...(categoryIdsByClub.get(club_id) ?? []), category_id ]);
+  }
+  const saveCounts = new Map();
+  for (const { club_id } of saves.data) {
+    saveCounts.set(club_id, (saveCounts.get(club_id) ?? 0) + 1);
+  }
+
+    res.json(rankClubs(clubs, categoryIds, categoryIdsByClub, saveCounts));
 });
 
 // Saved clubs: only student accounts can save clubs. Runs after requireAuth.
@@ -185,6 +214,47 @@ router.delete('/:id/save', requireAuth, requireStudent, async (req, res) => {
   res.json({ saved: false });
 });
 
+// NH1: PUT /api/clubs/:id/categories  { categoryIds: [..] }
+// Replaces the club's categories. Only the club's own account can do this.
+router.put('/:id/categories', requireAuth, async (req, res) => {
+  const { id } = req.params;
+  if (!UUID_RE.test(id)) return res.status(404).json({ error: 'Club not found' });
+
+  const { value: ids, error: validationError } = validateClubCategories(req.body);
+  if (validationError) return res.status(400).json({ error: validationError });
+
+  const { data: club, error: clubError } = await supabase
+    .from('clubs')
+    .select('owner_id')
+    .eq('id', id)
+    .maybeSingle();
+  if (clubError) return res.status(500).json({ error: clubError.message });
+  if (!club) return res.status(404).json({ error: 'Club not found' });
+  if (club.owner_id !== req.user.id) {
+    return res.status(403).json({ error: 'You can only edit your own club.' });
+  }
+
+  const { error: deleteError } = await supabase
+    .from('club_categories')
+    .delete()
+    .eq('club_id', id);
+  if (deleteError) return res.status(500).json({ error: deleteError.message });
+
+  if (ids.length > 0) {
+    const { error: insertError } = await supabase
+      .from('club_categories')
+      .insert(ids.map((category_id) => ({ club_id: id, category_id })));
+    if (insertError) {
+      //23503 is a foreign key violation AKA one of the ids isn't a real category
+      if (insertError.code === '23503') {
+        return res.status(400).json({ error: 'Unknown category.' });
+      }
+      return res.status(500).json({ error: insertError.message });
+    }
+  }
+  res.json({ categoryIds: ids });
+});
+
 // MH4: GET /api/clubs/:id
 // Returns one club's public page info.
 router.get('/:id', async (req, res) => {
@@ -195,7 +265,7 @@ router.get('/:id', async (req, res) => {
 
   const { data, error } = await supabase
     .from('clubs')
-    .select(`${PUBLIC_FIELDS}, links:club_links(id, type, url)`) //SH7: pulls the links from the database
+    .select(`${PUBLIC_FIELDS}, links:club_links(id, type, url), categories(id, name)`) //SH7 links + NH1 categories
     .eq('id', id)
     .order('created_at', { referencedTable: 'club_links' })
     .maybeSingle();

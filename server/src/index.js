@@ -5,6 +5,7 @@ import authRoutes from './routes/auth.js';
 import clubsRouter from './routes/clubs.js';
 import clubContentRouter from './routes/clubContent.js';
 import { supabase } from './services/supabase.js';
+import categoriesRouter from './routes/categories.js';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -14,6 +15,7 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/clubs', clubsRouter);
 app.use('/api/clubs', clubContentRouter);
+app.use('/api/categories', categoriesRouter);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });

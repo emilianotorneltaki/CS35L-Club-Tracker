@@ -11,8 +11,41 @@ create table if not exists public.clubs (
   application_status text not null default 'not_accepting'
     check (application_status in ('accepting', 'not_accepting')),
   status_reason text
-    check (status_reason is null or char_length(status_reason) <= 100)
+    check (status_reason is null or char_length(status_reason) <= 100),
+  logo_url text
 );
+
+-- Events on a club's timeline. Students see them sorted by date.
+create table if not exists public.club_events (
+  id uuid primary key default gen_random_uuid(),
+  club_id uuid not null references public.clubs (id) on delete cascade,
+  name text not null constraint club_events_name_not_blank check (char_length(trim(name)) > 0),
+  event_date date not null,
+  description text not null default ''
+    constraint club_events_description_length check (char_length(description) <= 200),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists club_events_club_date
+  on public.club_events (club_id, event_date);
+
+alter table public.club_events enable row level security;
+
+-- Open recruitment positions shown under a club's "Open Positions" tab.
+create table if not exists public.club_positions (
+  id uuid primary key default gen_random_uuid(),
+  club_id uuid not null references public.clubs (id) on delete cascade,
+  title text not null constraint club_positions_title_not_blank check (char_length(trim(title)) > 0),
+  description text not null constraint club_positions_description_not_blank check (char_length(trim(description)) > 0),
+  requirements text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists club_positions_club
+  on public.club_positions (club_id, created_at);
+
+alter table public.club_positions enable row level security;
 
 -- Checks club names are unique (ignoring case)
 create unique index if not exists clubs_name_unique
@@ -46,6 +79,7 @@ create table if not exists public.saved_clubs (
 );
 
 alter table public.saved_clubs enable row level security;
+
 -- MH8: Storage buckets for club description images.
 -- Draft images are private; published images are publicly accessible.
 -- Both buckets accept JPG and PNG images up to 5 MB.
@@ -76,3 +110,11 @@ on conflict (id) do update set
   public = excluded.public,
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
+
+-- SH6: url for logo picture --
+alter table public.clubs add column if not exists logo_url text;
+
+-- SH6: Storage bucket for club logos
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('club-logos', 'club-logos', true, 2097152, array['image/png', 'image/jpeg']) -- 2097152 is 2MB (2*1024*1024) which is the file limit size we chose--
+on conflict (id) do nothing;

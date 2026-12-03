@@ -1,10 +1,14 @@
+import ClubSections from '../components/ClubSections.jsx';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { getClub } from '../api/clubs.js';
 import { useAuth } from '../auth/AuthContext.js';
-import AddLinkForm from '../components/AddLinkForm.jsx';
 import SaveClubButton from '../components/SaveClubButton.jsx';
-import { linkLabel } from '../linkTypes.js';
+import ApplySection from '../components/ApplySection.jsx';
+import ApplicationSettings from '../components/ApplicationSettings.jsx';
+import ClubLinks from '../components/ClubLinks.jsx';
+import LogoUploadForm from '../components/LogoUploadForm.jsx';
+import ClubLogo from '../components/ClubLogo.jsx';
 
 // MH4: a club's page, showing its name and published description.
 export default function ClubPage() {
@@ -18,6 +22,18 @@ export default function ClubPage() {
     setResult((prev) => ({
       ...prev,
       club: { ...prev.club, links: [...(prev.club.links ?? []), link] },
+    }));
+  }
+
+  // MH9: show new application settings without reloading (keeps the links).
+  function handleApplicationSaved(updated) {
+    setResult((prev) => ({ ...prev, club: { ...prev.club, ...updated } }));
+  }
+
+  function handleLogoUploaded(logoUrl) {
+    setResult((prev) => ({
+      ...prev,
+      club: { ...prev.club, logo_url: logoUrl },
     }));
   }
 
@@ -49,11 +65,21 @@ export default function ClubPage() {
     );
   } else {
     const { club } = result;
-    const links = club.links ?? [];
     const isOwner = Boolean(user?.clubId) && user.clubId === club.id;
     content = (
       <article className="club-page">
-        <h1 className="page-title">{club.name}</h1>
+        <header className="club-header">
+          <ClubLogo name={club.name} logoUrl={club.logo_url} />
+          <h1 className="page-title">{club.name}</h1>
+        </header>
+
+        {isOwner && (
+          <LogoUploadForm
+            clubId={club.id}
+            onUploaded={handleLogoUploaded}
+          />
+        )}
+
         {isOwner && (
           <p>
             <Link to="/club/description">
@@ -61,6 +87,7 @@ export default function ClubPage() {
             </Link>
           </p>
         )}
+
         <SaveClubButton clubId={club.id} />
         <section className="club-description">
           {club.description ? (
@@ -69,25 +96,9 @@ export default function ClubPage() {
             <p className="status">This club hasn’t added a description yet.</p>
           )}
         </section>
-          {(links.length > 0 || isOwner) && (
-          <section className="club-links">
-            <h2>Links</h2>
-            {links.length > 0 ? (
-              <ul>
-                {links.map((link) => (
-                  <li key={link.id}>
-                    <a href={link.url} target="_blank" rel="noopener noreferrer">
-                      {linkLabel(link.type)}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="status">No links yet. Add your website or socials.</p>
-            )}
-            {isOwner && <AddLinkForm clubId={club.id} onAdded={handleLinkAdded} />}
-          </section>
-        )}
+        <ApplySection club={club} />
+        {isOwner && <ApplicationSettings club={club} onSaved={handleApplicationSaved} />}
+        <ClubLinks club={club} isOwner={isOwner} onLinkAdded={handleLinkAdded} />
         {club.images?.length > 0 && (
           <div className="club-images">
             {club.images.map((src) => (
@@ -95,6 +106,7 @@ export default function ClubPage() {
             ))}
           </div>
         )}
+        <ClubSections clubId={club.id} />
       </article>
     );
   }

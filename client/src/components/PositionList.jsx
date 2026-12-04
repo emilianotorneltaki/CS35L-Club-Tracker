@@ -19,7 +19,7 @@ export default function PositionList({ clubId, positions, onPositionsChange, can
     <ul className="position-list">
       {positions.map((position) => (
         <li key={position.id} className="position-card">
-          {editingId === position.id ? (
+          {canEdit && editingId === position.id ? (
             <PositionForm
               clubId={clubId}
               position={position}

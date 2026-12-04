@@ -10,6 +10,9 @@ const TABS = [
   { id: 'positions', label: 'Open Positions' },
 ];
 
+// SH1: Students can view a club's timeline and open positions.
+// SH8, SH9: Club owners can also add events and edit positions.
+
 // The "Timeline" and "Open Positions" tabs on a club's page. Everyone can
 // read them, so students see a club's timeline (SH5 deadline notifications
 // link here). The club's own account also gets editing (SH8, SH9): it adds

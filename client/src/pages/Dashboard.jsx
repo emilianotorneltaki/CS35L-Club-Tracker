@@ -23,6 +23,9 @@ export default function Dashboard() {
           <p>
             <Link to="/saved" className="button-link">Saved clubs</Link>
           </p>
+          <p>
+            <Link to="/clubs" className="button-link">Search clubs</Link>
+          </p>
         </>
       )}
 

@@ -6,7 +6,7 @@ const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-const EVENT_FIELDS = 'id, club_id, name, date:event_date, description';
+const EVENT_FIELDS = 'id, club_id, name, date:event_date, description, created_at';
 const POSITION_FIELDS =
   'id, club_id, title, description, requirements, created_at, updated_at';
 
@@ -72,7 +72,8 @@ export async function listEvents(req, res) {
     .select(EVENT_FIELDS)
     .eq('club_id', id)
     .order('event_date', { ascending: true })
-    .order('created_at', { ascending: true });
+    .order('created_at', { ascending: true })
+    .order('id', { ascending: true }); //tiebreaker
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);
 }
@@ -94,6 +95,48 @@ export async function createEvent(req, res) {
     .single();
   if (error) return res.status(500).json({ error: error.message });
   res.status(201).json(data);
+}
+
+// PUT /api/clubs/:id/events/:eventId — club owner only.
+// The edit form always sends all three fields, so this reuses SH9's validateEvent.
+export async function updateEvent(req, res) {
+  const { id, eventId } = req.params;
+  if (!UUID_RE.test(eventId)) return res.status(404).json({ error: 'Event not found' });
+
+  const { fields, value } = validateEvent(req.body);
+  if (Object.keys(fields).length) return sendFieldErrors(res, fields);
+
+  const { data, error } = await supabase
+    .from('club_events')
+    .update({
+      name: value.name,
+      event_date: value.date,
+      description: value.description,
+    })
+    .eq('id', eventId)
+    .eq('club_id', id) // A club can never edit another club's event.
+    .select(EVENT_FIELDS)
+    .maybeSingle();
+  if (error) return res.status(500).json({ error: error.message });
+  if (!data) return res.status(404).json({ error: 'Event not found' });
+  res.json(data);
+}
+
+// DELETE /api/clubs/:id/events/:eventId — club owner only.
+export async function deleteEvent(req, res) {
+  const { id, eventId } = req.params;
+  if (!UUID_RE.test(eventId)) return res.status(404).json({ error: 'Event not found' });
+
+  const { data, error } = await supabase
+    .from('club_events')
+    .delete()
+    .eq('id', eventId)
+    .eq('club_id', id)
+    .select('id')
+    .maybeSingle();
+  if (error) return res.status(500).json({ error: error.message });
+  if (!data) return res.status(404).json({ error: 'Event not found' });
+  res.status(204).end();
 }
 
 // ---------- Open positions ----------

@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.js';
 import {
-  EVENT_DESCRIPTION_MAX,
   formatEventDate,
   sortEvents,
   validateEvent,
 } from '../lib/clubContent.js';
+import EventFields from './EventFields.jsx';
 
 const EMPTY_EVENT = { name: '', date: '', description: '' };
 
@@ -61,7 +61,6 @@ function AddEventForm({ clubId, onAdded }) {
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const descriptionLength = form.description.trim().length;
 
   function update(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -91,42 +90,7 @@ function AddEventForm({ clubId, onAdded }) {
   return (
     <form className="content-form" onSubmit={handleSubmit} noValidate>
       <h2>Add an event</h2>
-      <div className="form-row">
-        <label>
-          Event name
-          <input
-            value={form.name}
-            onChange={(e) => update('name', e.target.value)}
-            aria-invalid={Boolean(errors.name)}
-          />
-          {errors.name && <span className="field-error" role="alert">{errors.name}</span>}
-        </label>
-        <label>
-          Date
-          <input
-            type="date"
-            value={form.date}
-            onChange={(e) => update('date', e.target.value)}
-            aria-invalid={Boolean(errors.date)}
-          />
-          {errors.date && <span className="field-error" role="alert">{errors.date}</span>}
-        </label>
-      </div>
-      <label>
-        Description
-        <textarea
-          rows={3}
-          value={form.description}
-          onChange={(e) => update('description', e.target.value)}
-          aria-invalid={Boolean(errors.description)}
-        />
-        <span className={`char-count${descriptionLength > EVENT_DESCRIPTION_MAX ? ' over' : ''}`}>
-          {descriptionLength}/{EVENT_DESCRIPTION_MAX}
-        </span>
-        {errors.description && (
-          <span className="field-error" role="alert">{errors.description}</span>
-        )}
-      </label>
+      <EventFields form={form} errors={errors} onChange={update} />
       {formError && <p className="error" role="alert">{formError}</p>}
       <button type="submit" disabled={saving}>
         {saving ? 'Adding…' : 'Add event'}

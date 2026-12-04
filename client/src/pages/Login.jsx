@@ -48,6 +48,9 @@ export default function Login() {
       <p>
         New here? <Link to="/signup">Create an account</Link>
       </p>
+      <p>
+        Logging in for a club? <Link to="/club/login">Club log in</Link>
+      </p>
     </main>
   );
 }

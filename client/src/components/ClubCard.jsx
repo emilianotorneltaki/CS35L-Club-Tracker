@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import '../styles/components/club-card.css'
 
 // One search result. Clicking it opens the club's page (MH4).
 export default function ClubCard({ club, searchState }) {

@@ -52,7 +52,7 @@ export default function SaveClubButton({ clubId }) {
 
   return (
     <div className="save-club">
-      <button type="button" onClick={toggle} disabled={busy || saved === null} aria-pressed={Boolean(saved)}>
+      <button type="button" className="btn btn--secondary" onClick={toggle} disabled={busy || saved === null} aria-pressed={Boolean(saved)}>
         {saved ? '★ Saved' : '☆ Save club'}
       </button>
       {error && (

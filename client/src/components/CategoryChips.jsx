@@ -11,6 +11,7 @@ export default function CategoryChips({ categories, selected, onToggle, max }) {
                 return (
                     <button
                         key={category.id}
+                        className="chip"
                         type="button"
                         aria-pressed={on}
                         disabled={!on && full}

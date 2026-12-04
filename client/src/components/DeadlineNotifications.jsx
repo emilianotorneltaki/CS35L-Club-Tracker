@@ -7,6 +7,7 @@ import {
 } from '../api/notifications.js';
 import { useAuth } from '../auth/AuthContext.js';
 import { timeLeftLabel, upcomingDeadlines } from '../lib/deadlines.js';
+import '../styles/components/deadline-notifications.css';
 
 // SH5: deadlines for the student's saved clubs that are due within 48 hours.
 // Each one links to the club's page with that deadline marked for highlighting.
@@ -58,7 +59,7 @@ export default function DeadlineNotifications() {
     <section className="deadline-notifications" aria-label="Upcoming deadlines">
       <div className="deadline-header">
         <h2>Upcoming deadlines</h2>
-        <label className="deadline-toggle">
+        <label className="deadline-toggle choice">
           <input
             type="checkbox"
             checked={result.enabled}

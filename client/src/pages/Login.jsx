@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.js';
+import '../styles/components/auth.css';
 
 export default function Login() {
   const { user, startSession } = useAuth();
@@ -41,7 +42,7 @@ export default function Login() {
           <input type="password" value={form.password} onChange={update('password')} required />
         </label>
         {error && <p className="error" role="alert">{error}</p>}
-        <button type="submit" disabled={submitting}>
+        <button type="submit" className="btn btn--primary" disabled={submitting}>
           {submitting ? 'Logging in…' : 'Log in'}
         </button>
       </form>

@@ -2,6 +2,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.js';
 import { useState } from 'react';
+import '../styles/components/auth.css';
 
 export default function ClubLogin(){
     const { user, startSession } = useAuth();
@@ -43,7 +44,7 @@ export default function ClubLogin(){
                     <input type="password" value={password} onChange={(e)=> setPassword(e.target.value)} required />
                 </label>
                 {error && <p className="error" role="alert">{error}</p>}
-                <button type="submit" disabled={loading}>
+                <button type="submit" className="btn btn--primary" disabled={loading}>
                     {loading ? "Logging in..." : "Log in"}
                 </button>
             </form>

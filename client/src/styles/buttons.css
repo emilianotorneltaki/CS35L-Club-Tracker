@@ -1,0 +1,63 @@
+/* ==========================================================================
+   Buttons (club-board.css section 6).
+   Native <button> is reset in base.css; a button only gets a look from one of
+   these classes. Links that act as buttons use the same classes.
+   ========================================================================== */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  min-height: 44px; padding: .55rem 1.125rem;
+  border: 2px solid transparent; border-radius: var(--r-1);
+  font-family: var(--font-body); font-weight: 700; font-size: var(--fs-body); line-height: 1.2;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+.btn svg { width: 1.1em; height: 1.1em; flex: none; }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+
+.btn--primary { background: var(--c-accent); color: var(--c-on-accent); }
+.btn--primary:hover { background: var(--c-accent-hover); color: var(--c-on-accent); }
+
+.btn--secondary { background: transparent; color: var(--c-ink); border-color: var(--c-ink); }
+.btn--secondary:hover { background: var(--c-ink); color: var(--c-paper); }
+
+.btn--quiet { background: transparent; color: var(--c-accent); padding-inline: var(--sp-2); text-decoration: underline; text-underline-offset: .2em; }
+.btn--quiet:hover { background: var(--c-accent-tint); color: var(--c-accent-hover); }
+
+/* Text colour comes from tokens so it flips with the fill in dark mode. */
+.btn--danger { background: var(--c-error); color: var(--c-on-error); }
+.btn--danger:hover { background: var(--c-error-hover); color: var(--c-on-error); }
+.btn--danger-outline { background: transparent; color: var(--c-error); border-color: var(--c-error); }
+.btn--danger-outline:hover { background: var(--c-error-tint); color: var(--c-error-ink); }
+
+.btn--lg { min-height: 52px; padding: .8rem 1.5rem; font-size: var(--fs-body-l); }
+.btn--sm { min-height: 36px; padding: .35rem .75rem; font-size: var(--fs-small); }
+.btn--block { width: 100%; }
+
+.btn:disabled, .btn[aria-disabled="true"] {
+  background: var(--c-disabled-bg); color: var(--c-disabled-ink);
+  border: 2px dashed var(--c-border); cursor: not-allowed; transform: none;
+}
+.btn[aria-busy="true"] { cursor: progress; }
+.spinner { width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-right-color: currentColor; border-style: dotted; } }
+
+.icon-btn {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none;
+  border: 2px solid transparent; border-radius: var(--r-1); color: var(--c-ink);
+}
+.icon-btn:hover { border-color: var(--c-ink); }
+.icon-btn svg { width: 22px; height: 22px; }
+
+/* Text-style button for small inline actions ("Edit", "Remove"): 24px min target */
+.link-btn {
+  display: inline-flex; align-items: center; gap: .35rem; min-height: var(--target-min); padding: 2px 4px;
+  color: var(--c-accent); font-weight: 700; font-size: var(--fs-small);
+  text-decoration: underline; text-underline-offset: .2em;
+}
+.link-btn:hover { color: var(--c-accent-hover); background: var(--c-accent-tint); }
+.link-btn:disabled { color: var(--c-disabled-ink); background: none; cursor: not-allowed; }
+.link-btn svg { width: 16px; height: 16px; }
+.link-btn--danger { color: var(--c-error); }
+.link-btn--danger:hover { color: var(--c-error-ink); background: var(--c-error-tint); }

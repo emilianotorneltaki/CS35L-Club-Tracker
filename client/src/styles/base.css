@@ -1,0 +1,101 @@
+/* ==========================================================================
+   Base, layout and type helpers (club-board.css sections 2, 3, 5).
+   The design's .app shell is applied to #root directly, so no markup change
+   is needed. Every page renders a <main>, so <main> gets .wrap + .main.
+   ========================================================================== */
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--c-paper); /* matches #root so overscroll/bounce isn't white in dark mode */
+}
+body { margin: 0; }
+
+#root,
+.app {
+  container: app / inline-size;
+  min-height: 100vh;
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: var(--lh-heading);
+  letter-spacing: -0.012em;
+  color: var(--c-ink);
+  text-wrap: balance;
+}
+h1 { font-size: var(--fs-h1); line-height: var(--lh-tight); font-weight: 650; }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
+p { margin: 0; text-wrap: pretty; }
+ul, ol { margin: 0; padding: 0; }
+img, svg { display: block; max-width: 100%; }
+
+a { color: var(--c-accent); text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { color: var(--c-accent-hover); text-decoration-thickness: 2px; }
+
+/* One focus style for everything. Never removed. */
+:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+
+/* Reset native buttons: only .btn / .chip / .icon-btn / .link-btn get a look */
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute; left: var(--sp-4); top: var(--sp-3); z-index: 100;
+  padding: var(--sp-3) var(--sp-4); min-height: var(--target-primary);
+  display: inline-flex; align-items: center;
+  background: var(--c-ink); color: var(--c-paper); font-weight: 700; text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; color: var(--c-paper); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- 3. Layout ---------- */
+main,
+.wrap { width: 100%; max-width: var(--page-max); margin-inline: auto; padding-inline: clamp(1rem, 4cqi, 2.5rem); }
+main,
+.main { padding-block: var(--sp-6) var(--sp-8); }
+.stack { display: flex; flex-direction: column; gap: var(--sp-4); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.measure { max-width: var(--measure); }
+
+/* ---------- 5. Type helpers ---------- */
+.kicker {
+  font-family: var(--font-mono); font-size: var(--fs-kicker); font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--c-ink-2); line-height: 1.3;
+}
+.display { font-size: var(--fs-display); line-height: var(--lh-tight); font-weight: 700; letter-spacing: -0.02em; }
+.lead { font-size: var(--fs-body-l); color: var(--c-ink); max-width: var(--measure); }
+.meta { font-size: var(--fs-small); color: var(--c-ink-2); }
+.mono { font-family: var(--font-mono); font-size: var(--fs-mono); }
+.section-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-2) var(--sp-4);
+  border-top: var(--rule-thick); padding-top: var(--sp-3); margin-bottom: var(--sp-5);
+}
+.section-head--thin { border-top: var(--rule); }
+
+/* Existing shared classes, mapped onto the type scale */
+.page-title { margin-bottom: var(--sp-5); }  /* size comes from h1 (--fs-h1) */
+.status { margin-block: var(--sp-4); color: var(--c-ink-2); }  /* loading / empty / info lines */

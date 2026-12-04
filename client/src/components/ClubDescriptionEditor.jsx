@@ -185,6 +185,7 @@ export default function ClubDescriptionEditor({
                   )}
 
                   <button
+                    className="link-btn link-btn--danger"
                     type="button"
                     disabled={loading}
                     onClick={() => handleRemoveSaved(path)}
@@ -224,6 +225,7 @@ export default function ClubDescriptionEditor({
                 <p>{file.name}</p>
 
                 <button
+                  className="link-btn link-btn--danger"
                   type="button"
                   disabled={loading}
                   onClick={() => removeImage(index)}
@@ -244,6 +246,7 @@ export default function ClubDescriptionEditor({
       )}
 
       <button
+        className="btn btn--secondary"
         type="button"
         onClick={handleSave}
         disabled={loading}
@@ -252,6 +255,7 @@ export default function ClubDescriptionEditor({
       </button>
 
       <button
+        className="btn btn--primary"
         type="button"
         onClick={handlePublish}
         disabled={

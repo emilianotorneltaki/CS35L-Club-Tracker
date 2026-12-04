@@ -1,0 +1,23 @@
+/* Club logo (club-board.css section 10).
+ClubLogo renders the <img> (or the letter placeholder) directly, with no
+.logo wrapper, so these rules target .club-logo itself.
+Size comes from ClubLogo's `size` prop (96px) and its inline style. */
+
+.club-logo {
+    flex: none;
+    object-fit: contain;            /* show the whole logo, never crop it */
+    background: var(--c-logo-bg);   /* white plate in both themes */
+    border: 1px solid var(--c-ink);
+    border-radius: var(--r-2);
+}
+
+.club-logo-placeholder {
+    display: grid;
+    place-items: center;
+    background: var(--c-paper-sunk);
+    color: var(--c-ink);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+}

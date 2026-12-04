@@ -107,7 +107,7 @@ export default function ClubSections({ clubId }) {
           >
             {t.label}
             {t.id === 'positions' && result?.positions.length > 0 && (
-              <span className="tab-count">{result.positions.length}</span>
+              <span className="tab-count count">{result.positions.length}</span>
             )}
           </button>
         ))}

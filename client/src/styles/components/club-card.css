@@ -1,0 +1,52 @@
+/* Club listings (club-board.css section 11).
+Our card is one <a> wrapping the name and description (no logo, status or
+categories yet), so the design's stretched-link and two-column row grid
+don't apply. These rules give the same look to the markup we have.
+Used by SearchPage and SavedClubs (.club-list > .club-card). */
+
+.club-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(25rem, 100%), 1fr));
+    column-gap: var(--sp-6);
+    margin-top: var(--sp-5);
+    list-style: none;
+}
+
+.club-card {
+    border-top: var(--rule);
+}
+
+.club-card a,
+.club-card a:hover {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding-block: var(--sp-5);
+    color: var(--c-ink);
+    text-decoration: none;
+}
+.club-card a:focus-visible {
+    outline-offset: 4px;
+}
+
+.club-card h2 {
+    font-size: var(--fs-h3);
+    font-weight: 650;
+    line-height: 1.15;
+}
+.club-card a:hover h2 {
+    text-decoration: underline;
+    text-decoration-color: var(--c-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
+}
+
+.club-card-description {
+    color: var(--c-ink-2);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}

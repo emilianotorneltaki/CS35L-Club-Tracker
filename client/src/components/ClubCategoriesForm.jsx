@@ -54,7 +54,7 @@ export default function ClubCategoriesForm({ clubId }) {
                 Pick up to {MAX} so students can find you by category ({selected.length}/{MAX})
             </p>
             <CategoryChips categories={categories} selected={selected} onToggle={toggle} max={MAX} />
-            <button type="button" onClick={save} disabled={busy}>
+            <button type="button" className="btn btn--primary" onClick={save} disabled={busy}>
                 {busy ? "Saving..." : "Save categories"}
             </button>
             {status && <p className="success" role="status">{status}</p>}

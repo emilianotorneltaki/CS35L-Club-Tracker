@@ -1,0 +1,81 @@
+/* Student deadline notifications on the Dashboard
+   (club-board.css sections 12 .panel, 9 .deadline mark, 7 .choice). */
+
+/* The design's .panel */
+.deadline-notifications {
+  align-self: stretch; /* the Dashboard column uses align-items: flex-start */
+  max-width: 36rem;
+  padding: var(--sp-5);
+  background: var(--c-paper-raised);
+  border: 2px solid var(--c-ink);
+}
+
+.deadline-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--sp-4);
+}
+.deadline-header h2 {
+  /* the design's .panel__title */
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  color: var(--c-ink-2);
+}
+.deadline-toggle {
+  /* layout, target size and checkbox come from .choice */
+  font-size: var(--fs-small);
+}
+
+.deadline-notifications .status {
+  margin: var(--sp-3) 0 0;
+}
+
+.deadline-notifications ul {
+  margin-top: var(--sp-3);
+  list-style: none;
+  border-top: var(--rule);
+}
+.deadline-notification,
+.deadline-notification:hover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--sp-4);
+  padding-block: var(--sp-3);
+  border-bottom: var(--rule-hair);
+  color: var(--c-ink);
+  text-decoration: none;
+}
+.deadline-notification:hover .deadline-club {
+  text-decoration: underline;
+  text-decoration-color: var(--c-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+.deadline-club {
+  font-weight: 700;
+}
+.deadline-name {
+  grid-column: 1;
+  font-size: var(--fs-small);
+  color: var(--c-ink-2);
+}
+
+/* "Due in 5 hours": the design's yellow deadline marker */
+.deadline-time {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  padding: 0.05em 0.3em;
+  background: var(--c-highlight);
+  color: #1B1A17; /* the yellow is the same in both themes, so the ink stays dark (as in status.css) */
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-weight: 700;
+  white-space: nowrap;
+}

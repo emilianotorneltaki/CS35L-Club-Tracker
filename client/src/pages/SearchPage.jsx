@@ -6,6 +6,7 @@ import { searchClubs } from '../api/clubs.js';
 import { getCategories } from '../api/categories.js';
 import { loadRecentSearches, saveRecentSearch } from '../lib/recentSearches.js';
 import { useAuth } from '../auth/AuthContext.js';
+import '../styles/components/search.css';
 
 const DEBOUNCE_MS = 300;
 
@@ -116,10 +117,10 @@ function ClubSearch({ user}) {
     <main className="page">
       {isStudent && (
         <nav className="student-links">
-          <Link to="/dashboard" className="button-link">
+          <Link to="/dashboard" className="btn btn--secondary">
             Dashboard
           </Link>
-          <Link to="/saved" className="button-link">
+          <Link to="/saved" className="btn btn--secondary">
             Saved clubs
           </Link>
         </nav>
@@ -132,6 +133,7 @@ function ClubSearch({ user}) {
         </label>
         <input
           id="club-search"
+          className='input'
           type="search"
           placeholder="Search by name or description"
           value={text}
@@ -144,6 +146,7 @@ function ClubSearch({ user}) {
         <CategoryChips categories={categories} selected={selected} onToggle={toggle} />
         <div className="category-actions">
           <button
+            className="btn btn--primary"
             type="button"
             onClick={ () => runSearch(selected)}
             disabled={selected.length === 0}
@@ -151,7 +154,7 @@ function ClubSearch({ user}) {
             Continue
           </button>
           {catsParam && (
-            <button type="button" onClick={() => runSearch([])}>
+            <button type="button" className="btn btn--quiet" onClick={() => runSearch([])}>
               Clear categories
             </button>
           )}
@@ -160,10 +163,10 @@ function ClubSearch({ user}) {
         {isStudent && recent.length > 0 && (
           <div className="recent-searches">
             <h2 className="section-heading">Recent searches</h2>
-            <ul>
+            <ul className='chips'>
               {recent.map(ids => 
                 <li key={ids.join(',')}>
-                  <button type="button" className="chip" onClick={() => runSearch(ids)}>
+                  <button type="button" className="chip chip--recent" onClick={() => runSearch(ids)}>
                     {ids.map(id => nameById.get(id) ?? '?').join(' + ')}
                   </button>
                 </li>

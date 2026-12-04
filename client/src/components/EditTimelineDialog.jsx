@@ -52,7 +52,7 @@ export default function EditTimelineDialog({ clubId, events, onSaved, onDeleted,
         <h2 id="edit-timeline-title">{editing ? 'Edit event' : 'Edit timeline'}</h2>
         <button
             type="button"
-            className="timeline-dialog-close"
+            className="timeline-dialog-close icon-btn"
             aria-label="Close"
             onClick={() => dialogRef.current?.close()}
         >
@@ -94,6 +94,7 @@ export default function EditTimelineDialog({ clubId, events, onSaved, onDeleted,
                     <time dateTime={event.date}> {formatEventDate(event.date)} </time>
                     </div>
                     <button
+                    className="link-btn"
                     type="button"
                     onClick={() => setEditingId(event.id)}
                     aria-label={`Edit ${event.name}`}
@@ -184,10 +185,10 @@ function EditEventForm({ clubId, event, onSaved, onDeleted, onCancel }) {
         <div className="delete-confirm" role="group" aria-label="Confirm delete">
           <p>Delete “{event.name}” from the timeline? This can’t be undone.</p>
           <div className="dialog-actions">
-            <button type="button" onClick={() => setConfirmingDelete(false)} disabled={busy}>
+            <button type="button" className="btn btn--secondary" onClick={() => setConfirmingDelete(false)} disabled={busy}>
               Keep event
             </button>
-            <button type="button" className="danger" onClick={handleDelete} disabled={busy}>
+            <button type="button" className="btn btn--danger" onClick={handleDelete} disabled={busy}>
               {busy ? 'Deleting…' : 'Delete event'}
             </button>
           </div>
@@ -196,17 +197,17 @@ function EditEventForm({ clubId, event, onSaved, onDeleted, onCancel }) {
         <div className="dialog-actions">
           <button
             type="button"
-            className="danger-outline"
+            className="btn btn--danger-outline"
             onClick={() => setConfirmingDelete(true)}
             disabled={busy}
           >
             Delete
           </button>
           <span className="dialog-actions-spacer" />
-          <button type="button" onClick={onCancel} disabled={busy}>
+          <button type="button" className="btn btn--secondary" onClick={onCancel} disabled={busy}>
             Cancel
           </button>
-          <button type="submit" disabled={busy}>
+          <button type="submit" className="btn btn--primary" disabled={busy}>
             {busy ? 'Saving…' : 'Save'}
           </button>
         </div>

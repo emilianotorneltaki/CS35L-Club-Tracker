@@ -1,0 +1,148 @@
+/* ==========================================================================
+   Club Board design tokens (club-board.css sections 1 + 1b).
+   Contrast ratios are WCAG 2.2: 4.5:1 text, 3:1 large text / UI borders.
+   Theme: follows the OS setting; [data-theme="light|dark"] on <html> forces one.
+   ========================================================================== */
+
+/* ---------- 1. Tokens: light (default) ---------- */
+:root,
+[data-theme="light"] {
+  color-scheme: light; /* native controls (date picker, scrollbars) match the theme */
+
+  /* Surfaces */
+  --c-paper: #F6F2E9;          /* page ground, warm newsprint */
+  --c-paper-raised: #FFFDF8;   /* inputs, panels, dialog */
+  --c-paper-sunk: #EDE7DA;     /* placeholders, closed stamp, quiet fills */
+
+  /* Text */
+  --c-ink: #1B1A17;            /* headings + body   15.6:1 on paper */
+  --c-ink-2: #57524A;          /* secondary text     6.9:1 on paper, 7.6:1 raised */
+
+  /* Lines */
+  --c-rule: #1B1A17;           /* structural rules */
+  --c-rule-soft: #D3CAB8;      /* hairlines between list rows: decorative only */
+  --c-border: #7A7262;         /* input / chip borders  4.3:1 paper, 4.7:1 raised (needs 3:1) */
+
+  /* Accent: riso blue. The ONE accent. Links, primary buttons, current nav. */
+  --c-accent: #2F52AE;         /* text on paper 6.4:1; on-accent 7.2:1 */
+  --c-accent-hover: #233F8A;   /* on-accent 9.7:1 */
+  --c-accent-tint: #E4E9F6;    /* selected/hover wash; accent text on it 6.2:1 */
+  --c-on-accent: #FFFFFF;
+
+  /* Status (always paired with an icon + words) */
+  --c-success: #1D6B3A;        /* text on paper 5.8:1 */
+  --c-success-tint: #DDEEE1;   /* success text on tint 5.4:1 */
+  --c-on-success: #FFFFFF;     /* on success fill 6.5:1 */
+  --c-error: #B3261E;          /* text/border on paper 5.9:1 */
+  --c-error-hover: #8F1E17;    /* danger button hover; on-error 8.9:1 */
+  --c-error-ink: #9A1F18;      /* error text on tint 6.8:1 */
+  --c-error-tint: #FBE6E2;
+  --c-on-error: #FFFFFF;       /* on error fill 6.5:1 */
+  --c-highlight: #F5D547;      /* deadline "marker" behind ink text: 12.0:1 */
+  --c-highlight-soft: #FBEFB8; /* highlighted timeline row, owner bar: ink 15.0:1 */
+
+  /* Disabled: still 5.1:1 so it can be read; dashed border + cursor say "unavailable" */
+  --c-disabled-bg: #E7E1D4;
+  --c-disabled-ink: #625C52;
+
+  --c-focus: #1B1A17;          /* focus ring 15.6:1 against paper */
+  --c-backdrop: rgb(27 26 23 / 0.62);
+  --c-logo-bg: #FFFFFF;        /* logos keep a white plate in both themes */
+
+  /* Type */
+  --font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Type scale (rem; 1rem = 16px). Display sizes scale with the column (cqi). */
+  --fs-display: clamp(2.5rem, 1.6rem + 3.4cqi, 4rem);     /* 40 → 64  club name */
+  --fs-h1: clamp(2.125rem, 1.55rem + 2.2cqi, 3rem);       /* 34 → 48  page title */
+  --fs-h2: clamp(1.5rem, 1.3rem + 0.9cqi, 1.875rem);      /* 24 → 30  section */
+  --fs-h3: 1.375rem;                                      /* 22       item name */
+  --fs-body-l: 1.1875rem;                                 /* 19       lead text */
+  --fs-body: 1.0625rem;                                   /* 17       body + controls */
+  --fs-small: 0.9375rem;                                  /* 15       hints, meta, labels */
+  --fs-mono: 0.875rem;                                    /* 14       dates, counters */
+  --fs-kicker: 0.8125rem;                                 /* 13       kickers, stamps */
+
+  --lh-tight: 1.04;
+  --lh-heading: 1.15;
+  --lh-body: 1.55;
+
+  /* Spacing (4px base) */
+  --sp-1: 0.25rem;  /* 4  */
+  --sp-2: 0.5rem;   /* 8  */
+  --sp-3: 0.75rem;  /* 12 */
+  --sp-4: 1rem;     /* 16 */
+  --sp-5: 1.5rem;   /* 24 */
+  --sp-6: 2rem;     /* 32 */
+  --sp-7: 3rem;     /* 48 */
+  --sp-8: 4rem;     /* 64 */
+  --sp-9: 6rem;     /* 96 */
+
+  /* Shape */
+  --r-0: 0;          /* panels, dialog, rules: square, like print */
+  --r-1: 2px;        /* buttons, inputs, chips, stamps */
+  --r-2: 4px;        /* logos, photos */
+  --r-pill: 999px;   /* count badges only */
+  --rule-hair: 1px solid var(--c-rule-soft);
+  --rule: 1px solid var(--c-rule);
+  --rule-thick: 3px solid var(--c-rule);
+  --shadow-dialog: 0 24px 60px -16px rgb(27 26 23 / 0.45); /* the only shadow */
+
+  /* Sizing */
+  --target-min: 24px;      /* WCAG 2.5.8 floor for every control */
+  --target-primary: 48px;  /* primary actions, inputs (≥44) */
+  --measure: 68ch;
+  --page-max: 76rem;
+
+  /* Motion */
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ---------- 1b. Tokens: dark ---------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-paper: #17150F;
+  --c-paper-raised: #221F18;
+  --c-paper-sunk: #2C2820;
+  --c-ink: #F2ECDF;            /* 15.5:1 */
+  --c-ink-2: #B8AF9F;          /* 8.4:1 on paper, 7.6:1 raised */
+  --c-rule: #F2ECDF;
+  --c-rule-soft: #3D382E;
+  --c-border: #8A8272;         /* 4.8:1 */
+  --c-accent: #A3B6F2;         /* 9.2:1 on paper */
+  --c-accent-hover: #C3D0F8;
+  --c-accent-tint: #232B45;
+  --c-on-accent: #111A36;      /* on accent button 8.6:1 */
+  --c-success: #82CF9B;        /* 9.9:1 */
+  --c-success-tint: #16301F;
+  --c-on-success: #0E2416;     /* on success fill 8.9:1 (white would be 1.9:1) */
+  --c-error: #FF9E92;          /* 9.2:1 */
+  --c-error-hover: #FFB4A9;    /* on-error 10.8:1 */
+  --c-error-ink: #FFB4A9;
+  --c-error-tint: #3A1D18;
+  --c-on-error: #2B0A06;       /* on error fill 9.2:1 (white would be 2.0:1) */
+  --c-highlight: #F5D547;
+  --c-highlight-soft: #3B3415;
+  --c-disabled-bg: #2C2820;
+  --c-disabled-ink: #A39A8A;
+  --c-focus: #F5D547;          /* 12.6:1 */
+  --c-backdrop: rgb(0 0 0 / 0.7);
+}
+
+/* Follow the OS setting unless light is forced. Keep in sync with the block above. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --c-paper: #17150F; --c-paper-raised: #221F18; --c-paper-sunk: #2C2820;
+    --c-ink: #F2ECDF; --c-ink-2: #B8AF9F; --c-rule: #F2ECDF; --c-rule-soft: #3D382E;
+    --c-border: #8A8272; --c-accent: #A3B6F2; --c-accent-hover: #C3D0F8; --c-accent-tint: #232B45;
+    --c-on-accent: #111A36; --c-success: #82CF9B; --c-success-tint: #16301F; --c-on-success: #0E2416;
+    --c-error: #FF9E92; --c-error-hover: #FFB4A9; --c-error-ink: #FFB4A9; --c-error-tint: #3A1D18;
+    --c-on-error: #2B0A06; --c-highlight-soft: #3B3415;
+    --c-disabled-bg: #2C2820; --c-disabled-ink: #A39A8A; --c-focus: #F5D547; --c-backdrop: rgb(0 0 0 / .7);
+  }
+}

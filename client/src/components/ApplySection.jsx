@@ -9,7 +9,7 @@ export default function ApplySection({ club }) {
             <h2>Applications</h2>
             {state.kind === 'open' && (
                 <a
-                    className="button-link"
+                    className="btn btn--primary"
                     href={state.url}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -19,7 +19,7 @@ export default function ApplySection({ club }) {
             )}
             {state.kind === 'closed' && (
                 <>
-                    <button type="button" disabled>
+                    <button type="button" className="btn btn--primary" disabled>
                         Apply
                     </button>
                     {state.reason && <p className="status">{state.reason}</p>}

@@ -1,0 +1,19 @@
+/* ==========================================================================
+   Chips: toggle buttons with aria-pressed (club-board.css section 8).
+   Used by CategoryChips (search + club categories) and the recent searches.
+   ========================================================================== */
+
+.chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); list-style: none; }
+.chip {
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 40px; padding: .35rem .85rem;
+  background: var(--c-paper-raised); color: var(--c-ink);
+  border: 2px solid var(--c-border); border-radius: var(--r-1);
+  font-weight: 700; font-size: var(--fs-small); line-height: 1.2; cursor: pointer;
+}
+.chip svg { width: 16px; height: 16px; flex: none; }
+.chip .chip__check { display: none; }
+.chip:hover { border-color: var(--c-ink); }
+.chip[aria-pressed="true"] { background: var(--c-ink); color: var(--c-paper); border-color: var(--c-ink); }
+.chip[aria-pressed="true"] .chip__check { display: block; }
+.chip:disabled, .chip[aria-disabled="true"] { background: transparent; color: var(--c-disabled-ink); border-style: dashed; cursor: not-allowed; }
+.chip--recent { background: transparent; border-color: var(--c-border); font-weight: 400; }

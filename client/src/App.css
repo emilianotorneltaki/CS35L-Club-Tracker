@@ -1,78 +1,20 @@
-.page {
-  padding: 32px 24px 48px;
-  text-align: left;
-}
+/* ==========================================================================
+   Component styles still waiting to be migrated to the Club Board system.
+   Global rules (tokens, base, buttons, form primitives, .page, .page-title,
+   .status, .error, .visually-hidden) now live in src/styles/.
+   ========================================================================== */
 
-.page-title {
-  font-size: 36px;
-  letter-spacing: -0.5px;
-  margin: 0 0 24px;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.status {
-  color: var(--text);
-  margin: 16px 0;
-}
-.status.error {
-  color: #d33;
-}
-
-/* Search page (MH3) */
-.search-bar input {
-  width: 100%;
-  box-sizing: border-box;
-  font: inherit;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--text-h);
-}
-.search-bar input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.club-list {
-  list-style: none;
-  padding: 0;
-  margin: 24px 0 0;
-  display: grid;
-  gap: 12px;
-}
-
-.club-card a {
-  display: block;
-  padding: 16px 20px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  color: inherit;
-  text-decoration: none;
-  transition: box-shadow 0.2s, border-color 0.2s;
-}
-.club-card a:hover,
-.club-card a:focus-visible {
-  border-color: var(--accent-border);
-  box-shadow: var(--shadow);
-}
-.club-card h2 {
-  margin: 0 0 6px;
-}
-.club-card-description {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
+/* TEMPORARY: the old token names, pointed at Club Board tokens so the rules
+   below keep working in both themes. Delete each alias once no rule in this
+   file uses it. */
+:root {
+  --text: var(--c-ink-2);
+  --text-h: var(--c-ink);
+  --bg: var(--c-paper);
+  --border: var(--c-border);
+  --accent: var(--c-accent);
+  --accent-bg: var(--c-accent-tint);
+  --accent-border: var(--c-accent);
 }
 
 /* Club page (MH4) */
@@ -119,80 +61,6 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-}
-
-.club-logo {
-  flex-shrink: 0;
-  border-radius: 12px;
-  object-fit: contain;   /* show the whole logo, never crop it */
-  background: #fff;
-}
-
-.club-logo-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #6d4fc2;
-  color: #fff;
-  font-weight: 600;
-}
-
-main {
-  padding: 48px 16px;
-}
-
-.auth-card {
-  max-width: 380px;
-  margin: 0 auto;
-  text-align: left;
-}
-
-.auth-card form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.auth-card label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: var(--text-h);
-  font-size: 15px;
-}
-
-.auth-card input {
-  font: inherit;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--text-h);
-}
-
-button {
-  font: inherit;
-  padding: 8px 16px;
-  border: none;
-  border-radius: 6px;
-  background: var(--accent);
-  color: #fff;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.error {
-  color: #d92d20;
-  margin: 0;
-}
-
-.auth-card h1 {
-  font-size: 32px;
-  margin: 0 0 24px;
 }
 
 /* Club description editor (MH8) */
@@ -318,13 +186,9 @@ button:disabled {
   color: var(--text-h);
   border-bottom-color: var(--accent);
 }
+/* The badge itself is .count (styles/status.css); this only spaces it in the tab. */
 .tab-count {
   margin-left: 6px;
-  font-size: 13px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--accent-bg);
-  color: var(--accent);
 }
 
 /* Shared form styles for events and positions */
@@ -373,33 +237,15 @@ button:disabled {
   display: flex;
   gap: 8px;
 }
-.field-error {
-  color: #d92d20;
-  font-size: 14px;
-}
+/* Look of .field-error / .char-count / .required: styles/forms.css. Layout only here. */
 .char-count {
   align-self: flex-end;
-  font-size: 13px;
-  color: var(--text);
-}
-.char-count.over {
-  color: #d92d20;
-}
-.required {
-  font-size: 13px;
-  color: var(--text);
-}
-button.secondary {
-  background: transparent;
-  color: var(--accent);
-  border: 1px solid var(--accent-border);
 }
 .owner-note {
   margin-bottom: 20px;
 }
 .owner-note a,
-.success a,
-.dashboard-links a {
+.success a {
   color: var(--accent);
 }
 .success {
@@ -408,13 +254,6 @@ button.secondary {
 }
 .section-heading {
   margin-top: 8px;
-}
-.dashboard-links {
-  display: flex;
-  gap: 20px;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-bottom: 24px;
 }
 
 /* Timeline: events in date order, joined by a vertical line */
@@ -522,78 +361,7 @@ button.secondary {
   white-space: pre-wrap;
 }
 
-/* Saved clubs: a link styled like the app's buttons */
-.button-link {
-  display: inline-block;
-  padding: 8px 16px;
-  border-radius: 6px;
-  background: var(--accent);
-  color: #fff;
-  text-decoration: none;
-}
-
-.student-links {
-  float: right;
-  display: flex;
-  gap: 8px;
-}
-
 .save-club {
   margin: 0 0 16px;
 }
 
-/* SH5: deadline notifications on the student dashboard */
-.deadline-notifications {
-  margin: 0 auto 24px;
-  max-width: 520px;
-  text-align: left;
-}
-.deadline-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.deadline-toggle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  color: var(--text);
-  cursor: pointer;
-}
-.deadline-notifications ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.deadline-notification {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--accent-border);
-  border-radius: 8px;
-  background: var(--accent-bg);
-  color: var(--text-h);
-  text-decoration: none;
-}
-.deadline-notification:hover {
-  border-color: var(--accent);
-}
-.deadline-club {
-  font-weight: 600;
-}
-.deadline-name {
-  grid-column: 1;
-  color: var(--text);
-}
-.deadline-time {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  color: var(--accent);
-  font-weight: 600;
-}

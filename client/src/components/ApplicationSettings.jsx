@@ -76,7 +76,7 @@ export default function ApplicationSettings({ club, onSaved }) {
                 </p>
             )}
             {saved && <p className="status">Saved.</p>}
-            <button type="submit" disabled={saving}>
+            <button type="submit" className="btn btn--primary" disabled={saving}>
                 {saving ? 'Saving…' : 'Save'}
             </button>
         </form>

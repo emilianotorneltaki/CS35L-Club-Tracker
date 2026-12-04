@@ -1,4 +1,5 @@
 import { useState } from "react";
+import '../styles/components/club-logo.css'
 
 export default function ClubLogo({ name, logoUrl, size = 96 }) {
     const [failedUrl, setFailedUrl] = useState(null);

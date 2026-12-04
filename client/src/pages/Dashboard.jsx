@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.js';
 import DeadlineNotifications from '../components/DeadlineNotifications.jsx';
+import '../styles/components/dashboard.css';
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
 
   return (
-    <main>
+    <main className="dashboard">
       <h1>Welcome, {user.name || user.email}</h1>
 
       {user.clubId ? (
@@ -21,15 +22,15 @@ export default function Dashboard() {
           <DeadlineNotifications />
           <p>Your saved and submitted club applications will show up here.</p>
           <p>
-            <Link to="/saved" className="button-link">Saved clubs</Link>
+            <Link to="/saved" className="btn btn--secondary">Saved clubs</Link>
           </p>
           <p>
-            <Link to="/clubs" className="button-link">Search clubs</Link>
+            <Link to="/clubs" className="btn btn--secondary">Search clubs</Link>
           </p>
         </>
       )}
 
-      <button onClick={logout}>Log out</button>
+      <button className="btn btn--quiet" onClick={logout}>Log out</button>
     </main>
   );
 }

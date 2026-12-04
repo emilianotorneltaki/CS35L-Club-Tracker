@@ -548,7 +548,7 @@ router.get('/', async (req, res) => {
   const [tags, saves] = await Promise.all([
     supabase
       .from('club_categories')
-      .select('club_id', 'category_id')
+      .select('club_id, category_id')
       .in('category_id', categoryIds)
       .in('club_id', clubIds),
     supabase.from('saved_clubs').select('club_id').in('club_id', clubIds)

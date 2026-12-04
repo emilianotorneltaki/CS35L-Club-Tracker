@@ -41,7 +41,7 @@ export default function Login() {
           <input type="password" value={form.password} onChange={update('password')} required />
         </label>
         {error && <p className="error" role="alert">{error}</p>}
-        <button type="submit" disabled={submitting}>
+        <button type="submit" className="btn btn--primary" disabled={submitting}>
           {submitting ? 'Logging in…' : 'Log in'}
         </button>
       </form>

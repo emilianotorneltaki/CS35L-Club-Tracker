@@ -1,29 +1,21 @@
-.page {
-  padding: 32px 24px 48px;
-  text-align: left;
-}
+/* ==========================================================================
+   Component styles still waiting to be migrated to the Club Board system.
+   Global rules (tokens, base, buttons, form primitives, .page, .page-title,
+   .status, .error, .visually-hidden) now live in src/styles/.
+   ========================================================================== */
 
-.page-title {
-  font-size: 36px;
-  letter-spacing: -0.5px;
-  margin: 0 0 24px;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.status {
-  color: var(--text);
-  margin: 16px 0;
-}
-.status.error {
-  color: #d33;
+/* TEMPORARY: the old token names, pointed at Club Board tokens so the rules
+   below keep working in both themes. Delete each alias once no rule in this
+   file uses it. */
+:root {
+  --text: var(--c-ink-2);
+  --text-h: var(--c-ink);
+  --bg: var(--c-paper);
+  --border: var(--c-border);
+  --accent: var(--c-accent);
+  --accent-bg: var(--c-accent-tint);
+  --accent-border: var(--c-accent);
+  --shadow: none; /* Club Board: the dialog is the only thing with a shadow */
 }
 
 /* Search page (MH3) */
@@ -137,10 +129,6 @@
   font-weight: 600;
 }
 
-main {
-  padding: 48px 16px;
-}
-
 .auth-card {
   max-width: 380px;
   margin: 0 auto;
@@ -168,26 +156,6 @@ main {
   border-radius: 6px;
   background: var(--bg);
   color: var(--text-h);
-}
-
-button {
-  font: inherit;
-  padding: 8px 16px;
-  border: none;
-  border-radius: 6px;
-  background: var(--accent);
-  color: #fff;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.error {
-  color: #d92d20;
-  margin: 0;
 }
 
 .auth-card h1 {
@@ -318,13 +286,9 @@ button:disabled {
   color: var(--text-h);
   border-bottom-color: var(--accent);
 }
+/* The badge itself is .count (styles/status.css); this only spaces it in the tab. */
 .tab-count {
   margin-left: 6px;
-  font-size: 13px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--accent-bg);
-  color: var(--accent);
 }
 
 /* Shared form styles for events and positions */
@@ -373,26 +337,9 @@ button:disabled {
   display: flex;
   gap: 8px;
 }
-.field-error {
-  color: #d92d20;
-  font-size: 14px;
-}
+/* Look of .field-error / .char-count / .required: styles/forms.css. Layout only here. */
 .char-count {
   align-self: flex-end;
-  font-size: 13px;
-  color: var(--text);
-}
-.char-count.over {
-  color: #d92d20;
-}
-.required {
-  font-size: 13px;
-  color: var(--text);
-}
-button.secondary {
-  background: transparent;
-  color: var(--accent);
-  border: 1px solid var(--accent-border);
 }
 .owner-note {
   margin-bottom: 20px;
@@ -520,16 +467,6 @@ button.secondary {
 .position-description,
 .position-requirements {
   white-space: pre-wrap;
-}
-
-/* Saved clubs: a link styled like the app's buttons */
-.button-link {
-  display: inline-block;
-  padding: 8px 16px;
-  border-radius: 6px;
-  background: var(--accent);
-  color: #fff;
-  text-decoration: none;
 }
 
 .student-links {

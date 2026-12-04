@@ -1,0 +1,22 @@
+/* ==========================================================================
+   Panels, notices, empty states (club-board.css section 12).
+   ========================================================================== */
+
+.panel { background: var(--c-paper-raised); border: 2px solid var(--c-ink); border-radius: var(--r-0); padding: var(--sp-5); }
+.panel__title { font-family: var(--font-mono); font-size: var(--fs-kicker); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c-ink-2); }
+
+.notice {
+  display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-3) var(--sp-4);
+  border: 2px solid var(--c-ink); background: var(--c-paper-raised); color: var(--c-ink); font-size: var(--fs-small);
+}
+.notice svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+.notice strong { display: block; font-size: var(--fs-body); }
+.notice--success { border-color: var(--c-success); background: var(--c-success-tint); }
+.notice--success svg { color: var(--c-success); }
+.notice--error { border-color: var(--c-error); background: var(--c-error-tint); }
+.notice--error svg { color: var(--c-error); }
+.notice--edit { border-color: var(--c-ink); background: var(--c-highlight-soft); }
+.notice ul { padding-left: 1.1rem; margin-top: var(--sp-1); }
+
+.empty { padding: var(--sp-6) var(--sp-5); border: 2px dashed var(--c-border); text-align: left; display: flex; flex-direction: column; gap: var(--sp-2); align-items: flex-start; }
+.skeleton { background: var(--c-paper-sunk); border-radius: var(--r-1); }

@@ -33,7 +33,7 @@ export default function ClubTimeline({ clubId, events, onEventsChange, canEdit, 
       )}
       {canEdit && events.length > 0 && (
         <div className='timeline-toolbar'>
-          <button type='button' onClick={() => setEditorOpen(true)}>
+          <button type='button' className='btn btn--secondary' onClick={() => setEditorOpen(true)}>
             Edit timeline
           </button>
         </div>
@@ -111,7 +111,7 @@ function AddEventForm({ clubId, onAdded }) {
       <h2>Add an event</h2>
       <EventFields form={form} errors={errors} onChange={update} />
       {formError && <p className="error" role="alert">{formError}</p>}
-      <button type="submit" disabled={saving}>
+      <button type="submit" className="btn btn--primary" disabled={saving}>
         {saving ? 'Adding…' : 'Add event'}
       </button>
     </form>

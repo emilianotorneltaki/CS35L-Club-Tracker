@@ -43,7 +43,7 @@ export default function ClubLogin(){
                     <input type="password" value={password} onChange={(e)=> setPassword(e.target.value)} required />
                 </label>
                 {error && <p className="error" role="alert">{error}</p>}
-                <button type="submit" disabled={loading}>
+                <button type="submit" className="btn btn--primary" disabled={loading}>
                     {loading ? "Logging in..." : "Log in"}
                 </button>
             </form>

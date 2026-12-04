@@ -36,7 +36,7 @@ export default function AddLinkForm({ clubId, onAdded }) {
 
     if (!open) {
         return (
-        <button type="button" onClick={() => setOpen(true)}>
+        <button type="button" className="btn btn--secondary" onClick={() => setOpen(true)}>
             + Add link
         </button>
         );
@@ -72,10 +72,10 @@ export default function AddLinkForm({ clubId, onAdded }) {
             </p>
         )}
         <div className="add-link-actions">
-            <button type="submit" disabled={saving}>
+            <button type="submit" className="btn btn--primary" disabled={saving}>
             {saving ? 'Saving…' : 'Save'}
             </button>
-            <button type="button" onClick={close} disabled={saving}>
+            <button type="button" className="btn btn--secondary" onClick={close} disabled={saving}>
             Cancel
             </button>
         </div>

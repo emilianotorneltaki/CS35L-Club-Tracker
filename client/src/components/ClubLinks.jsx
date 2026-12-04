@@ -19,7 +19,7 @@ export default function ClubLinks({ club, isOwner, onLinkAdded }) {
                             Website
                         </a>
                     ) : (
-                        <button type="button" onClick={() => setMissing('website')}>
+                        <button type="button" className="link-btn" onClick={() => setMissing('website')}>
                             Website
                         </button>
                     )}
@@ -34,7 +34,7 @@ export default function ClubLinks({ club, isOwner, onLinkAdded }) {
                     ))
                 ) : (
                     <li>
-                        <button type="button" onClick={() => setMissing('social media')}>
+                        <button type="button" className="link-btn" onClick={() => setMissing('social media')}>
                             Social media
                         </button>
                     </li>

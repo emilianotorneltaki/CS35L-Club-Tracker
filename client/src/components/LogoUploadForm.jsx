@@ -57,7 +57,7 @@ export default function LogoUploadForm({ clubId, onUploaded }) {
                     {error}
                 </p>
             )}
-            <button type="submit" disabled={!file || saving}>
+            <button type="submit" className="btn btn--primary" disabled={!file || saving}>
                 {saving ? 'Uploading...' : 'Upload Logo'}
             </button>
         </form>

@@ -31,7 +31,7 @@ export default function PositionList({ clubId, positions, onPositionsChange, can
               <div className="position-header">
                 <h3>{position.title}</h3>
                 {canEdit && (
-                  <button type="button" className="secondary" onClick={() => setEditingId(position.id)}>
+                  <button type="button" className="link-btn" onClick={() => setEditingId(position.id)}>
                     Edit
                   </button>
                 )}

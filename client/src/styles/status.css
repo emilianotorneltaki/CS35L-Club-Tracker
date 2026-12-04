@@ -1,0 +1,32 @@
+/* ==========================================================================
+   Status stamps, deadline marker, count badge (club-board.css section 9).
+   Stamps always pair colour with an icon and words; colour alone never
+   carries the status.
+   ========================================================================== */
+
+.stamp {
+  display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .55rem .3rem .45rem;
+  border: 2px solid currentColor; border-radius: var(--r-1);
+  font-family: var(--font-mono); font-size: var(--fs-kicker); font-weight: 700; letter-spacing: .05em;
+  text-transform: uppercase; line-height: 1.2; white-space: nowrap;
+}
+.stamp svg { width: 16px; height: 16px; flex: none; }
+/* Text colour from a token: white in light mode, dark green in both dark-mode paths. */
+.stamp--open { background: var(--c-success); border-color: var(--c-success); color: var(--c-on-success); }
+.stamp--closed { background: var(--c-paper-sunk); color: var(--c-ink-2); border-color: var(--c-ink-2); }
+.stamp--soon { background: transparent; color: var(--c-ink); border-color: var(--c-border); border-style: dashed; }
+.stamp--lg { font-size: var(--fs-mono); padding: .45rem .7rem .45rem .55rem; }
+.stamp--lg svg { width: 18px; height: 18px; }
+
+.deadline { font-family: var(--font-mono); font-size: var(--fs-mono); color: var(--c-ink); line-height: 1.4; }
+/* The highlight is the same yellow in both themes, so the ink stays dark on purpose. */
+.deadline mark, mark.marker {
+  background: var(--c-highlight); color: #1B1A17; padding: .05em .3em; font-weight: 700;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+.count {
+  display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; padding: 0 .4em;
+  background: var(--c-ink); color: var(--c-paper); border-radius: var(--r-pill);
+  font-family: var(--font-mono); font-size: var(--fs-kicker); font-weight: 700; line-height: 1;
+}

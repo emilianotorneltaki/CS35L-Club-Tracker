@@ -55,7 +55,7 @@ export default function ClubSignup() {
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
         </label>
 
-        <button type="submit" disabled={loading}>
+        <button type="submit" className="btn btn--primary" disabled={loading}>
             {loading ? 'Creating account…' : 'Sign up'}
         </button>
 

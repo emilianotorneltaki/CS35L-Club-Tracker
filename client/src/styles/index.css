@@ -1,0 +1,9 @@
+/* Club Board design system: foundation. Imported once, from main.jsx.
+   Order matters: tokens first, then base, then components. */
+@import './tokens.css';
+@import './base.css';
+@import './buttons.css';
+@import './forms.css';
+@import './chips.css';
+@import './status.css';
+@import './feedback.css';

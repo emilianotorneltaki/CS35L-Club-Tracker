@@ -135,7 +135,7 @@ export default function ClubPage() {
         )}
         {/* Logged-in students can jump back to their dashboard (SH5 notifications). */}
         {user && !user.clubId && (
-          <Link to="/dashboard" className="button-link">
+          <Link to="/dashboard" className="btn btn--secondary">
             Dashboard
           </Link>
         )}

@@ -84,11 +84,11 @@ export default function PositionForm({ clubId, position, onSaved, onCancel }) {
       </label>
       {formError && <p className="error" role="alert">{formError}</p>}
       <div className="form-actions">
-        <button type="submit" disabled={saving}>
+        <button type="submit" className="btn btn--primary" disabled={saving}>
           {saving ? 'Saving…' : editing ? 'Save' : 'Add Position'}
         </button>
         {onCancel && (
-          <button type="button" className="secondary" onClick={onCancel} disabled={saving}>
+          <button type="button" className="btn btn--secondary" onClick={onCancel} disabled={saving}>
             Cancel
           </button>
         )}

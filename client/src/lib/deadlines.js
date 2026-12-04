@@ -1,13 +1,33 @@
 // SH5: decides which saved-club deadlines the student is notified about.
 
+// SH5: decides which saved-club deadlines the student is notified about.
+
+// Deadlines are due at 11:59:59 pm Los Angeles time (UCLA), ...
+
+// Deadlines are due at 11:59:59 pm Los Angeles time (UCLA), for every student,
+// wherever they are. Handles daylight saving (PST in winter, PDT in summer).
+const DEADLINE_TZ = 'America/Los_Angeles';
 const HOUR_MS = 60 * 60 * 1000;
 export const NOTIFY_WINDOW_MS = 48 * HOUR_MS;
 
-// A deadline on "2026-12-03" counts as due at the end of that day,
-// in the student's own timezone.
+// How many minutes `tz` is ahead of UTC at `date` (e.g. -480 in PST, -420 in PDT).
+function tzOffsetMinutes(date, tz) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, hourCycle: 'h23',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+    }).formatToParts(date).map((p) => [p.type, p.value]),
+  );
+  const asUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
+  return Math.round((asUtc - date.getTime()) / 60000);
+}
+
 export function deadlineDueAt(date) {
   const [y, m, d] = date.split('-').map(Number);
-  return new Date(y, m - 1, d, 23, 59, 59, 999);
+  const wallClock = Date.UTC(y, m - 1, d, 23, 59, 59, 999); // 11:59 pm, as if it were UTC
+  const offset = tzOffsetMinutes(new Date(wallClock), DEADLINE_TZ);
+  return new Date(wallClock - offset * 60000);              // shift to real LA time
 }
 
 // Keeps deadlines that haven't passed and are due within 48 hours,

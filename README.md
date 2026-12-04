@@ -181,6 +181,76 @@ merged. Any change to the database went into `supabase/schema.sql` in the same
 pull request, and was also applied to the shared Supabase project so everyone
 stayed in sync.
 
+## UML diagrams
+
+Component diagram: The app has three tiers, which include a React single-page app in the browser, an Express server, and Supabase (Auth, Postgres, and Storage). The browser never talks with Supabase directly, as every request goes through the Express server, which holds the only Supabase key.
+
+```mermaid
+flowchart TB
+  subgraph C["Browser: React SPA (:5173)"]
+    UI["Pages + components"]
+    CA["Client auth<br/>AuthProvider, RequireAuth"]
+    API["API access<br/>fetch wrappers"]
+  end
+  P["Vite dev proxy<br/>/api to :4000"]
+  subgraph S["Express server (:4000)"]
+    R["Routers + controllers"]
+    AC["Access checks"]
+    SV["services/supabase.js<br/>admin client"]
+  end
+  subgraph B["Supabase"]
+    AU["Auth"]
+    DB["Postgres"]
+    ST["Storage"]
+  end
+  UI --> CA
+  UI --> API
+  API -- "REST /api" --> P --> R
+  API -. "REST, direct to :4000" .-> R
+  R --> AC
+  R --> SV
+  AC --> SV
+  SV --> AU
+  SV --> DB
+  SV --> ST
+  AU -. "verification email link" .-> UI
+```
+
+When a club adds an event, the form checks the input in the browser first. Then it sends the
+event to the server with the club's login token. The server checks that the token is valid
+(`requireAuth`), that this account owns the club (`requireClubOwner`), and validates the input
+again before saving it to Supabase. The new event comes back and is sorted into the timeline
+by date.
+
+
+```mermaid
+sequenceDiagram
+    actor Club as Club recruiter
+    participant UI as ClubTimeline (React)
+    participant API as Express server
+    participant DB as Supabase
+
+    Club->>UI: Fill name, date, description, click "Add event"
+    UI->>UI: validateEvent() (client-side)
+    alt invalid input
+        UI-->>Club: Show error under the bad field
+    else valid
+        UI->>API: POST /api/clubs/:id/events (Bearer token)
+        API->>DB: requireAuth: verify token
+        API->>DB: requireClubOwner: is this the club's owner?
+        alt not the owner
+            API-->>UI: 403 Forbidden
+        else owner
+            API->>API: validateEvent() (server-side)
+            API->>DB: insert into club_events
+            DB-->>API: new event row
+            API-->>UI: 201 Created + event
+            UI->>UI: sortEvents() by date
+            UI-->>Club: Event appears in date order on the timeline
+        end
+    end
+```
+
 ## Team
 
 - Emiliano Tornel Taki

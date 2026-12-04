@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import ClubDescriptionEditor from '../components/ClubDescriptionEditor';
 import {
   getClubDescription,
@@ -124,6 +125,9 @@ useEffect(() => {
 
   return (
     <main className="page description-editor-page">
+      <Link to="/dashboard" className="back-link">
+        ← Back to dashboard
+      </Link>
       <h1 className="page-title">{club.name}</h1>
 	{previewError && <p role="alert">{previewError}</p>}
 

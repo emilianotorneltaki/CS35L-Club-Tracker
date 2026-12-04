@@ -1,4 +1,5 @@
 import { useState } from "react";
+import '../styles/components/auth.css';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
@@ -37,7 +38,7 @@ export default function ClubSignup() {
     }
 
         return (
-        <form onSubmit={handleSubmit}>
+        <form className="auth-card" onSubmit={handleSubmit}>
         <h1>Create a club account</h1>
 
         <label>

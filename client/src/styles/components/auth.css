@@ -1,0 +1,64 @@
+/* Auth pages: Login, Signup, ClubLogin, ClubSignup, AuthCallback
+   (club-board.css sections 7, 12 .panel and 17 .auth-split).
+   .auth-split's second column needs content we don't have, so this is the
+   form column on its own: title, form in a panel, links underneath. */
+
+.auth-card {
+  max-width: 28rem; /* the design's form column */
+}
+
+.auth-card h1 {
+  margin-bottom: var(--sp-5);
+}
+
+/* The form sits in the design's .panel */
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding: var(--sp-5);
+  background: var(--c-paper-raised);
+  border: 2px solid var(--c-ink);
+}
+
+/* Our labels wrap their inputs: label look here, input resets it below */
+.auth-card label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--c-ink);
+}
+.auth-card input {
+  font-size: var(--fs-body);
+  font-weight: 400;
+}
+.auth-card input::placeholder {
+  color: var(--c-ink-2);
+}
+
+.auth-card .btn--primary {
+  width: 100%;
+  min-height: var(--target-primary);
+}
+
+/* "New here? Create an account", "Logging in for a club? …" */
+.auth-card > p {
+  margin-top: var(--sp-4);
+}
+
+/* ClubSignup renders a bare <form> with no <main>, so it gets the page
+   spacing here. Its h1 is inside the form, so it skips the panel. */
+form.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  margin-inline: auto;
+  padding: var(--sp-6) clamp(1rem, 4cqi, 2.5rem) var(--sp-8);
+}
+form.auth-card h1,
+form.auth-card > p {
+  margin: 0;
+}

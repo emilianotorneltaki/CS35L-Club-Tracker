@@ -1,0 +1,87 @@
+/* Search page (club-board.css sections 7, 8 and 17 .search-layout).
+    We have no wrapper elements for the design's two columns, so on wide
+    screens the grid goes on the page's <main>, scoped with :has() to the
+    page that contains .category-search. */
+
+/* Student shortcuts (Dashboard, Saved clubs): a row above the title */
+.student-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-4);
+}
+
+/* The design's large search field (no icon: we have no element for it) */
+.search-bar .input {
+    min-height: 56px;
+    font-size: var(--fs-body-l);
+    border-color: var(--c-ink);
+}
+.search-bar .input::placeholder {
+    color: var(--c-ink-2);
+}
+
+/* Category filters */
+.category-search {
+    margin-top: var(--sp-5);
+}
+.category-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3);
+    margin-top: var(--sp-4);
+}
+.recent-searches {
+    margin-top: var(--sp-6);
+}
+.recent-searches h2 {
+    /* the design's .kicker look */
+    margin: 0 0 var(--sp-3);
+    font-family: var(--font-mono);
+    font-size: var(--fs-kicker);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    color: var(--c-ink-2);
+}
+
+/* Wide screens: categories on the left, results on the right */
+@container app (min-width: 62rem) {
+    main:has(> .category-search) {
+        display: grid;
+        grid-template-columns: 16rem minmax(0, 1fr);
+        grid-template-areas:
+        "title   title"
+        "search  search"
+        "filters results";
+        gap: var(--sp-5) var(--sp-7);
+        align-items: start;
+    }
+    /* justify-self: start keeps the title from covering the shortcut links */
+    main:has(> .category-search) > .page-title {
+        grid-area: title;
+        justify-self: start;
+        margin-bottom: 0;
+    }
+    main:has(> .category-search) > .student-links {
+        grid-area: title;
+        justify-self: end;
+        align-self: center;
+        margin-bottom: 0;
+    }
+    main:has(> .category-search) > .search-bar {
+        grid-area: search;
+    }
+    main:has(> .category-search) > .category-search {
+        grid-area: filters;
+        margin-top: 0;
+    }
+    main:has(> .category-search) > .status,
+    main:has(> .category-search) > .club-list {
+        grid-area: results;
+        margin-top: 0;
+    }
+}

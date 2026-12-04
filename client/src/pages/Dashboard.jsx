@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.js';
 import DeadlineNotifications from '../components/DeadlineNotifications.jsx';
+import '../styles/components/dashboard.css';
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
 
   return (
-    <main>
+    <main className="dashboard">
       <h1>Welcome, {user.name || user.email}</h1>
 
       {user.clubId ? (

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.js';
+import '../styles/components/auth.css';
 
 // Supabase sends the verification link back here with the session in the URL hash.
 export default function AuthCallback() {
@@ -29,5 +30,5 @@ export default function AuthCallback() {
       </main>
     );
   }
-  return <p>Verifying your email…</p>;
+  return <p className="wrap status">Verifying your email…</p>;
 }

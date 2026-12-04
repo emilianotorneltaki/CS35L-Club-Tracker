@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.js';
+import '../styles/components/auth.css';
 
 export default function Login() {
   const { user, startSession } = useAuth();

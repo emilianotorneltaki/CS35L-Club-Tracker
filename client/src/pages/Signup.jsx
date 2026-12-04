@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
+import '../styles/components/auth.css';
 
 export default function Signup() {
   const [form, setForm] = useState({ name: '', email: '', password: '' });

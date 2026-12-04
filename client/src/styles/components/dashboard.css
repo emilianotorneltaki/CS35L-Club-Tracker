@@ -1,0 +1,36 @@
+/* Dashboard (club-board.css section 17 .dash-grid and .linklist).
+   .dash-grid's two columns need wrapper elements we don't have, so the
+   dashboard is one column: title, then the student's deadlines panel and
+   shortcuts (or the club's links), and Log out last. */
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-4);
+}
+.dashboard > h1 {
+  margin-bottom: var(--sp-2);
+}
+.dashboard > p {
+  color: var(--c-ink-2);
+}
+.dashboard > .btn--quiet {
+  /* Log out */
+  margin-top: var(--sp-4);
+}
+
+/* Club accounts: the design's .linklist, between two rules */
+.dashboard-links {
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-5);
+  border-block: var(--rule);
+}
+.dashboard-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}

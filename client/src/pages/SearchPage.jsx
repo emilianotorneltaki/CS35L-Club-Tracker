@@ -6,6 +6,7 @@ import { searchClubs } from '../api/clubs.js';
 import { getCategories } from '../api/categories.js';
 import { loadRecentSearches, saveRecentSearch } from '../lib/recentSearches.js';
 import { useAuth } from '../auth/AuthContext.js';
+import '../styles/components/search.css';
 
 const DEBOUNCE_MS = 300;
 
@@ -132,6 +133,7 @@ function ClubSearch({ user}) {
         </label>
         <input
           id="club-search"
+          className='input'
           type="search"
           placeholder="Search by name or description"
           value={text}
@@ -161,7 +163,7 @@ function ClubSearch({ user}) {
         {isStudent && recent.length > 0 && (
           <div className="recent-searches">
             <h2 className="section-heading">Recent searches</h2>
-            <ul>
+            <ul className='chips'>
               {recent.map(ids => 
                 <li key={ids.join(',')}>
                   <button type="button" className="chip chip--recent" onClick={() => runSearch(ids)}>

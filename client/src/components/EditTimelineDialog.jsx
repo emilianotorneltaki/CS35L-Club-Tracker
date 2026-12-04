@@ -90,7 +90,7 @@ export default function EditTimelineDialog({ clubId, events, onSaved, onDeleted,
                 {events.map((event) => (
                 <li key={event.id} className={event.id === lastSavedId ? 'just-saved' : undefined}>
                     <div className="timeline-dialog-item">
-                    <span className="timeline-dialog-name">{event.name}</span>
+                    <span className="timeline-dialog-name" title={event.name}>{event.name}</span>
                     <time dateTime={event.date}> {formatEventDate(event.date)} </time>
                     </div>
                     <button

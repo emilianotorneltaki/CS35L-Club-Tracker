@@ -1,6 +1,7 @@
 import { supabase } from '../services/supabase.js';
 
 export const EVENT_DESCRIPTION_MAX = 200;
+export const EVENT_NAME_MAX = 80;
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,6 +55,9 @@ export function validateEvent(body = {}) {
   const fields = {};
 
   if (!name) fields.name = 'Event name is required.';
+  else if (name.length > EVENT_NAME_MAX) {
+    fields.name = `Event name must be ${EVENT_NAME_MAX} characters or fewer (currently ${name.length}).`;
+  }
   if (!date) fields.date = 'Event date is required.';
   else if (!isValidDate(date)) fields.date = 'Event date must be a valid date.';
   if (description.length > EVENT_DESCRIPTION_MAX) {

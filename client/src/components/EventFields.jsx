@@ -1,10 +1,11 @@
-import { EVENT_DESCRIPTION_MAX } from '../lib/clubContent.js';
+import { EVENT_DESCRIPTION_MAX, EVENT_NAME_MAX } from '../lib/clubContent.js';
 
 // The name, date and description inputs shared by the "Add an event" form (SH9)
 // and the edit form inside the Edit timeline dialog (SH10).
 // `form` is { name, date, description }; `onChange(field, value)` updates one field.
 export default function EventFields({ form, errors, onChange }) {
   const descriptionLength = form.description.trim().length;
+  const nameLength = form.name.trim().length;
 
   return (
     <>
@@ -16,6 +17,9 @@ export default function EventFields({ form, errors, onChange }) {
             onChange={(e) => onChange('name', e.target.value)}
             aria-invalid={Boolean(errors.name)}
           />
+          <span className={`char-count${nameLength > EVENT_NAME_MAX ? ' over' : ''}`}>
+            {nameLength}/{EVENT_NAME_MAX}
+          </span>
           {errors.name && <span className="field-error" role="alert">{errors.name}</span>}
         </label>
         <label>

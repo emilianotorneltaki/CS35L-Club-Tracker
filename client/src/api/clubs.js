@@ -12,9 +12,11 @@ async function getJson(url, signal) {
   return body;
 }
 
-export function searchClubs(keyword, signal) {
+// NH1: modify search to also include categories
+export function searchClubs(keyword, signal, categoryIds = []) {
   const params = new URLSearchParams();
   if (keyword) params.set('q', keyword);
+  if (categoryIds.length) params.set('categories', categoryIds.join(','));
   const qs = params.toString();
   return getJson(`/api/clubs${qs ? `?${qs}` : ''}`, signal);
 }

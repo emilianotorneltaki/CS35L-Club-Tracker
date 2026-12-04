@@ -119,6 +119,7 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('club-logos', 'club-logos', true, 2097152, array['image/png', 'image/jpeg']) -- 2097152 is 2MB (2*1024*1024) which is the file limit size we chose--
 on conflict (id) do nothing;
 
+
 -- SH5: per-student notification settings. A student with no row gets the
 -- defaults, so deadline notifications are on until they turn them off.
 create table if not exists public.student_settings (
@@ -128,3 +129,45 @@ create table if not exists public.student_settings (
 );
 
 alter table public.student_settings enable row level security;
+
+
+-- NH1: Categorical Search for Students
+-- Table for club categories
+create table if not exists public.categories (
+  id serial primary key,
+  name text not null unique
+);
+alter table public.categories enable row level security;
+
+-- Relational table for storing which clubs have what categories
+create table if not exists public.club_categories (
+  club_id uuid not null references public.clubs (id) on delete cascade,
+  category_id int not null references public.categories (id) on delete cascade,
+  primary key (club_id, category_id)
+);
+create index if not exists club_categories_category_id_idx
+  on public.club_categories (category_id);
+alter table public.club_categories enable row level security;
+
+-- Enforce 3-category limit
+create or replace function public.enforce_max_club_categories()
+returns trigger
+language plpgsql as $$
+begin
+  if (select count (*) from public.club_categories where club_id = new.club_id) >= 3 then
+    raise exception 'A club can have at most 3 categories';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists max_club_categories on public.club_categories;
+create trigger max_club_categories before insert on public.club_categories
+  for each row execute function public.enforce_max_club_categories();
+
+-- Seed the category list into database
+insert into public.categories (name) values
+  ('Academic'), ('Pre-professional'), ('Engineering & Tech'), ('Business & Finance'),
+  ('Arts & Design'), ('Performing Arts'), ('Cultural & Identity'), ('Service & Volunteering'),
+  ('Sports & Recreation'), ('Environment & Sustainability'), ('Health & Pre-med'),
+  ('Social'), ('Spiritual'), ('Politics & Advocacy')
+on conflict (name) do nothing;

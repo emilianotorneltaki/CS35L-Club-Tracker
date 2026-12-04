@@ -48,5 +48,6 @@ export default function ClubLogin(){
                 </button>
             </form>
         <p>Don't have an account? <Link to="/club/signup">Sign up</Link></p>
+        <p>Are you a student? <Link to="/login">Student log in</Link></p>
     </main>);
 }

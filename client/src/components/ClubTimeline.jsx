@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.js';
 import {
-  EVENT_DESCRIPTION_MAX,
   formatEventDate,
   sortEvents,
   validateEvent,
 } from '../lib/clubContent.js';
+import EventFields from './EventFields.jsx';
+import EditTimelineDialog from './EditTimelineDialog.jsx';
 
 const EMPTY_EVENT = { name: '', date: '', description: '' };
 
@@ -15,6 +16,7 @@ const EMPTY_EVENT = { name: '', date: '', description: '' };
 // SH5 deadline notification) is highlighted and scrolled into view.
 export default function ClubTimeline({ clubId, events, onEventsChange, canEdit, highlightId }) {
   const highlightRef = useRef(null);
+  const [editorOpen, setEditorOpen] = useState(false);
   const hasHighlight = Boolean(highlightId) && events.some((e) => e.id === highlightId);
 
   useEffect(() => {
@@ -26,7 +28,24 @@ export default function ClubTimeline({ clubId, events, onEventsChange, canEdit, 
       {canEdit && (
         <AddEventForm
           clubId={clubId}
-          onAdded={(event) => onEventsChange(sortEvents([...events, event]))}
+          onAdded={(event) => onEventsChange((prev) => sortEvents([...prev, event]))}
+        />
+      )}
+      {canEdit && events.length > 0 && (
+        <div className='timeline-toolbar'>
+          <button type='button' onClick={() => setEditorOpen(true)}>
+            Edit timeline
+          </button>
+        </div>
+      )}
+      {canEdit && editorOpen && (
+        <EditTimelineDialog 
+          clubId={clubId} 
+          events={events} 
+          onSaved={(saved) => 
+            onEventsChange((prev) => sortEvents(prev.map((e) => (e.id === saved.id ? saved : e))))} 
+          onDeleted={(id) => onEventsChange((prev) => prev.filter((e) => e.id !== id))}
+          onClose={() => setEditorOpen(false)}
         />
       )}
       {events.length === 0 ? (
@@ -61,7 +80,6 @@ function AddEventForm({ clubId, onAdded }) {
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const descriptionLength = form.description.trim().length;
 
   function update(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -91,42 +109,7 @@ function AddEventForm({ clubId, onAdded }) {
   return (
     <form className="content-form" onSubmit={handleSubmit} noValidate>
       <h2>Add an event</h2>
-      <div className="form-row">
-        <label>
-          Event name
-          <input
-            value={form.name}
-            onChange={(e) => update('name', e.target.value)}
-            aria-invalid={Boolean(errors.name)}
-          />
-          {errors.name && <span className="field-error" role="alert">{errors.name}</span>}
-        </label>
-        <label>
-          Date
-          <input
-            type="date"
-            value={form.date}
-            onChange={(e) => update('date', e.target.value)}
-            aria-invalid={Boolean(errors.date)}
-          />
-          {errors.date && <span className="field-error" role="alert">{errors.date}</span>}
-        </label>
-      </div>
-      <label>
-        Description
-        <textarea
-          rows={3}
-          value={form.description}
-          onChange={(e) => update('description', e.target.value)}
-          aria-invalid={Boolean(errors.description)}
-        />
-        <span className={`char-count${descriptionLength > EVENT_DESCRIPTION_MAX ? ' over' : ''}`}>
-          {descriptionLength}/{EVENT_DESCRIPTION_MAX}
-        </span>
-        {errors.description && (
-          <span className="field-error" role="alert">{errors.description}</span>
-        )}
-      </label>
+      <EventFields form={form} errors={errors} onChange={update} />
       {formError && <p className="error" role="alert">{formError}</p>}
       <button type="submit" disabled={saving}>
         {saving ? 'Adding…' : 'Add event'}

@@ -67,7 +67,10 @@ export default function ClubSections({ clubId }) {
         events={result.events}
         highlightId={highlightId}
         canEdit={canEdit}
-        onEventsChange={(events) => setResult((r) => ({ ...r, events }))}
+        onEventsChange={(update) => setResult((r) => ({
+           ...r, 
+           events: typeof update === 'function' ? update(r.events) : update,
+          }))}
       />
     );
   } else {

@@ -87,3 +87,12 @@ alter table public.clubs add column if not exists logo_url text;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('club-logos', 'club-logos', true, 2097152, array['image/png', 'image/jpeg']) -- 2097152 is 2MB (2*1024*1024) which is the file limit size we chose--
 on conflict (id) do nothing;
+-- SH5: per-student notification settings. A student with no row gets the
+-- defaults, so deadline notifications are on until they turn them off.
+create table if not exists public.student_settings (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  deadline_notifications boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.student_settings enable row level security;

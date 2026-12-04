@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.js';
 import {
@@ -11,8 +11,16 @@ import {
 const EMPTY_EVENT = { name: '', date: '', description: '' };
 
 // The club's events in date order, joined by a line. The club's own account
-// also gets a form to add events.
-export default function ClubTimeline({ clubId, events, onEventsChange, canEdit }) {
+// also gets a form to add events. The event matching `highlightId` (from a
+// SH5 deadline notification) is highlighted and scrolled into view.
+export default function ClubTimeline({ clubId, events, onEventsChange, canEdit, highlightId }) {
+  const highlightRef = useRef(null);
+  const hasHighlight = Boolean(highlightId) && events.some((e) => e.id === highlightId);
+
+  useEffect(() => {
+    if (hasHighlight) highlightRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [hasHighlight, highlightId]);
+
   return (
     <section className="timeline-section" aria-label="Club timeline">
       {canEdit && (
@@ -26,7 +34,12 @@ export default function ClubTimeline({ clubId, events, onEventsChange, canEdit }
       ) : (
         <ol className="timeline">
           {events.map((event) => (
-            <li key={event.id} className="timeline-item">
+            <li
+              key={event.id}
+              ref={event.id === highlightId ? highlightRef : undefined}
+              className={`timeline-item${event.id === highlightId ? ' highlighted' : ''}`}
+              aria-current={event.id === highlightId ? 'true' : undefined}
+            >
               <span className="timeline-dot" aria-hidden="true" />
               <time className="timeline-date" dateTime={event.date}>
                 {formatEventDate(event.date)}

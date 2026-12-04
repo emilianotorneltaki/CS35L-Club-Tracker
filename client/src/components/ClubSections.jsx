@@ -10,10 +10,10 @@ const TABS = [
   { id: 'positions', label: 'Open Positions' },
 ];
 
-// The "Timeline" and "Open Positions" tabs on a club's page, shown only to
-// the club's own account (SH8, SH9): it adds events here and edits positions
-// in place. Showing these tabs to students is SH1, which isn't built yet.
-// Until then students see nothing here.
+// The "Timeline" and "Open Positions" tabs on a club's page. Everyone can
+// read them, so students see a club's timeline (SH5 deadline notifications
+// link here). The club's own account also gets editing (SH8, SH9): it adds
+// events here and edits positions in place.
 export default function ClubSections({ clubId }) {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -22,10 +22,11 @@ export default function ClubSections({ clubId }) {
 
   // The tab lives in the URL (?tab=positions) so other pages can link to it.
   const tab = searchParams.get('tab') === 'positions' ? 'positions' : 'timeline';
+  // SH5: a deadline notification links here with ?highlight=<eventId>.
+  const highlightId = searchParams.get('highlight');
   const canEdit = Boolean(user?.clubId) && user.clubId === clubId;
 
   useEffect(() => {
-    if (!canEdit) return;
     const controller = new AbortController();
     const { signal } = controller;
     Promise.all([getClubEvents(clubId, signal), getClubPositions(clubId, signal)])
@@ -36,16 +37,18 @@ export default function ClubSections({ clubId }) {
         }
       });
     return () => controller.abort();
-  }, [clubId, canEdit]);
+  }, [clubId]);
 
   function selectTab(next) {
-    setSearchParams(next === 'timeline' ? {} : { tab: next }, {
+    // Only change the tab; keep other params such as ?highlight= (SH5).
+    const params = new URLSearchParams(searchParams);
+    if (next === 'timeline') params.delete('tab');
+    else params.set('tab', next);
+    setSearchParams(params, {
       replace: true,
       state: location.state, // keep the "back to search" info
     });
   }
-
-  if (!canEdit) return null;
 
   const loading = !result || result.clubId !== clubId;
 
@@ -59,6 +62,7 @@ export default function ClubSections({ clubId }) {
       <ClubTimeline
         clubId={clubId}
         events={result.events}
+        highlightId={highlightId}
         canEdit={canEdit}
         onEventsChange={(events) => setResult((r) => ({ ...r, events }))}
       />

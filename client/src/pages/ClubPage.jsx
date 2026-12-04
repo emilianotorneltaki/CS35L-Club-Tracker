@@ -113,9 +113,17 @@ export default function ClubPage() {
 
   return (
     <main className="page">
-      <Link to={backTo} className="back-link">
-        ← Back to search
-      </Link>
+      <nav className="page-nav">
+        <Link to={backTo} className="back-link">
+          ← Back to search
+        </Link>
+        {/* Logged-in students can jump back to their dashboard (SH5 notifications). */}
+        {user && !user.clubId && (
+          <Link to="/dashboard" className="button-link">
+            Dashboard
+          </Link>
+        )}
+      </nav>
       {content}
     </main>
   );

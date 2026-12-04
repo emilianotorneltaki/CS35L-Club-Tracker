@@ -44,9 +44,14 @@ export default function SearchPage() {
   return (
     <main className="page">
       {user && !user.clubId && (
-        <Link to="/saved" className="button-link saved-clubs-link">
-          Saved clubs
-        </Link>
+        <nav className="student-links">
+          <Link to="/dashboard" className="button-link">
+            Dashboard
+          </Link>
+          <Link to="/saved" className="button-link">
+            Saved clubs
+          </Link>
+        </nav>
       )}
       <h1 className="page-title">Find a club</h1>
 

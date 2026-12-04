@@ -30,12 +30,12 @@ export default function ClubPage() {
   // MH9: show new application settings without reloading (keeps the links).
   function handleApplicationSaved(updated) {
     setResult((prev) => ({ ...prev, club: { ...prev.club, ...updated } }));
-  }  
-  
+  }
+
   function handleLogoUploaded(logoUrl) {
     setResult((prev) => ({
       ...prev,
-      club: {...prev.club, logo_url: logoUrl},
+      club: { ...prev.club, logo_url: logoUrl },
     }));
   }
 
@@ -70,12 +70,25 @@ export default function ClubPage() {
     const isOwner = Boolean(user?.clubId) && user.clubId === club.id;
     content = (
       <article className="club-page">
-        <header className='club-header'>
-            <ClubLogo name={club.name} logoUrl={club.logo_url} />
-            <h1 className="page-title">{club.name}</h1>
+        <header className="club-header">
+          <ClubLogo name={club.name} logoUrl={club.logo_url} />
+          <h1 className="page-title">{club.name}</h1>
         </header>
-        {isOwner && <LogoUploadForm clubId={club.id} onUploaded={handleLogoUploaded} />}
-        {/* NH1: owner picks categories, everyone else sees them */}
+
+        {isOwner && (
+          <LogoUploadForm
+            clubId={club.id}
+            onUploaded={handleLogoUploaded}
+          />
+        )}
+
+        {isOwner && (
+          <p>
+            <Link to="/club/description">
+              Edit Club Description
+            </Link>
+          </p>
+        )}
         {isOwner ? (
           <ClubCategoriesForm clubId={club.id} />
         ) : (
@@ -83,7 +96,7 @@ export default function ClubPage() {
             <p>Categories: {club.categories.map((c) => c.name).join(', ')}</p>
           )
         )}
-        
+
         <SaveClubButton clubId={club.id} />
         <section className="club-description">
           {club.description ? (
@@ -109,9 +122,17 @@ export default function ClubPage() {
 
   return (
     <main className="page">
-      <Link to={backTo} className="back-link">
-        ← Back to search
-      </Link>
+      <nav className="page-nav">
+        <Link to={backTo} className="back-link">
+          ← Back to search
+        </Link>
+        {/* Logged-in students can jump back to their dashboard (SH5 notifications). */}
+        {user && !user.clubId && (
+          <Link to="/dashboard" className="button-link">
+            Dashboard
+          </Link>
+        )}
+      </nav>
       {content}
     </main>
   );

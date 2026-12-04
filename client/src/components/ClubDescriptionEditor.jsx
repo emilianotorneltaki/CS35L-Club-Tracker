@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import '../styles/components/description-editor.css';
+import '../styles/components/file-input.css';
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const MAX_IMAGES = 10;
@@ -143,6 +145,7 @@ export default function ClubDescriptionEditor({
       </label>
 
       <textarea
+        className="textarea"
         id="club-description"
         value={description}
         onChange={(e) => setDescription(e.target.value)}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { updateApplication } from '../api/clubs.js';
 import { useAuth } from '../auth/AuthContext.js';
+import '../styles/components/apply.css';
 
 const MAX_REASON_LENGTH = 100;
 
@@ -42,6 +43,7 @@ export default function ApplicationSettings({ club, onSaved }) {
             <label>
                 Application link
                 <input
+                    className="input"
                     type="text"
                     value={url}
                     placeholder="https://forms.gle/..."
@@ -50,7 +52,7 @@ export default function ApplicationSettings({ club, onSaved }) {
             </label>
             <label>
                 Status
-                <select value={status} onChange={(e) => setStatus(e.target.value)}>
+                <select className="select" value={status} onChange={(e) => setStatus(e.target.value)}>
                     <option value="accepting">Accepting applicants</option>
                     <option value="not_accepting">Not accepting</option>
                 </select>
@@ -59,6 +61,7 @@ export default function ApplicationSettings({ club, onSaved }) {
                 <label>
                     Explanation shown to students (optional)
                     <input
+                        className="input"
                         type="text"
                         value={reason}
                         maxLength={MAX_REASON_LENGTH}

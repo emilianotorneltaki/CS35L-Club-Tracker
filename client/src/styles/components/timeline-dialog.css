@@ -1,0 +1,160 @@
+/* "Edit timeline" pop-up: EditTimelineDialog (club-board.css section 15).
+   Our class names map to the design's: .timeline-dialog = .dialog,
+   -header = __head, -body = __body, .dialog-actions = __foot,
+   -list = .ev-list, li = .ev-row, .just-saved = .is-saved,
+   .delete-confirm = .confirm. The actions row lives inside the scrolling
+   body, so it sticks to the bottom instead of being a separate footer. */
+
+.timeline-dialog {
+  width: min(40rem, 100%);
+  max-width: calc(100% - 2rem);
+  max-height: calc(100% - 2rem);
+  padding: 0;
+  background: var(--c-paper);
+  color: var(--c-ink);
+  border: 2px solid var(--c-ink);
+  border-radius: var(--r-0);
+  box-shadow: var(--shadow-dialog);
+}
+/* Only while open, so the browser's display: none still hides it when closed */
+.timeline-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.timeline-dialog::backdrop {
+  background: var(--c-backdrop);
+}
+
+.timeline-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-5);
+  border-bottom: var(--rule-thick);
+}
+.timeline-dialog-header h2 {
+  font-size: 1.625rem;
+}
+.timeline-dialog-close {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.timeline-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding: var(--sp-5);
+  overflow: auto;
+}
+/* The edit form is also a .content-form: unbox it inside the dialog */
+.timeline-dialog .content-form {
+  margin: 0;
+  background: none;
+  border: 0;
+}
+
+/* "Saved …" / "Deleted …" after returning to the list (.notice--success) */
+.timeline-dialog-body > .status[role="status"] {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-success-tint);
+  border: 2px solid var(--c-success);
+  color: var(--c-ink);
+  font-size: var(--fs-small);
+}
+.timeline-dialog-body > .status {
+  margin: 0;
+}
+
+/* Event list (.ev-list / .ev-row) */
+.timeline-dialog-list {
+  list-style: none;
+  border-top: var(--rule);
+}
+.timeline-dialog-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-bottom: var(--rule-hair);
+}
+.timeline-dialog-list li.just-saved {
+  padding-inline: var(--sp-3);
+  background: var(--c-highlight-soft);
+  outline: 2px solid var(--c-ink);
+}
+.timeline-dialog-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.timeline-dialog-name {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap; /* the full name is in its title attribute */
+}
+.timeline-dialog-item time {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--c-ink-2);
+}
+.timeline-dialog-list li.just-saved time {
+  color: var(--c-ink);
+}
+.timeline-dialog-list .link-btn {
+  flex: none;
+}
+
+/* Delete / Cancel / Save (.dialog__foot), stuck to the bottom of the body */
+.dialog-actions {
+  position: sticky;
+  bottom: calc(-1 * var(--sp-5));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0 calc(-1 * var(--sp-5)) calc(-1 * var(--sp-5));
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--c-paper);
+  border-top: var(--rule);
+}
+.dialog-actions-spacer {
+  flex: 1;
+}
+
+/* Delete confirmation (.confirm) */
+.delete-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--c-error-tint);
+  border: 2px solid var(--c-error);
+  color: var(--c-ink);
+}
+/* Its buttons sit inside the red box, not in a footer */
+.delete-confirm .dialog-actions {
+  position: static;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+/* Narrow: the dialog fills the screen */
+@container app (max-width: 34rem) {
+  .timeline-dialog {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border: 0;
+  }
+  .dialog-actions .btn {
+    flex: 1 1 auto;
+  }
+}

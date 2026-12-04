@@ -4,6 +4,8 @@ import { getClubEvents, getClubPositions } from '../api/clubContent.js';
 import { useAuth } from '../auth/AuthContext.js';
 import ClubTimeline from './ClubTimeline.jsx';
 import PositionList from './PositionList.jsx';
+import '../styles/components/club-sections.css';
+import '../styles/components/content-form.css';
 
 const TABS = [
   { id: 'timeline', label: 'Timeline' },

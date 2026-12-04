@@ -8,6 +8,8 @@ import {
 } from '../lib/clubContent.js';
 import EventFields from './EventFields.jsx';
 import EditTimelineDialog from './EditTimelineDialog.jsx';
+import '../styles/components/timeline.css';
+import '../styles/components/content-form.css';
 
 const EMPTY_EVENT = { name: '', date: '', description: '' };
 

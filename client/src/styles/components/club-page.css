@@ -1,0 +1,73 @@
+/* Club page: ClubPage (club-board.css sections 3, 5, 16, 17 .club-head).
+   The page is one flat column: the design's two-column .club-head / .club-body
+   grid needs wrapper elements we don't render, so it isn't used here. */
+
+/* Back link on the left, Dashboard button on the right */
+.page-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+.page-nav .back-link {
+  margin-bottom: 0;
+}
+
+/* The page's blocks, one after another */
+.club-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+/* Logo + club name (.club-head__id) */
+.club-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: start;
+  padding-bottom: var(--sp-5);
+  border-bottom: var(--rule-thick);
+}
+/* The club name is the page's display headline (.display) */
+.club-header .page-title {
+  margin: 0;
+  font-size: var(--fs-display);
+  line-height: var(--lh-tight);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+@container app (min-width: 48rem) {
+  .club-header { gap: var(--sp-5); }
+}
+
+/* Published description: lead text at a readable measure.
+   Shared with the "Currently published" panel of the description editor. */
+.club-description p {
+  max-width: var(--measure);
+  font-size: var(--fs-body-l);
+  color: var(--c-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.club-description p.status {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--c-ink-2);
+}
+
+/* Club photos (.photos / .photo) */
+.club-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+  gap: var(--sp-3);
+}
+.club-images img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--c-ink);
+  border-radius: var(--r-2);
+}

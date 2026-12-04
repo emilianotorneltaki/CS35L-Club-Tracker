@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getSavedClubs, saveClub, unsaveClub } from '../api/clubs.js';
 import { useAuth } from '../auth/AuthContext.js';
+import '../styles/components/save-club.css';
 
 // Saved clubs: lets a logged-in student save or unsave a club.
 // Renders nothing for visitors who aren't logged in and for club accounts.

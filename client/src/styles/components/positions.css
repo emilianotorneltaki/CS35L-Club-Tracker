@@ -1,0 +1,54 @@
+/* Open positions: PositionList (club-board.css section 17 .positions /
+   .position / .position__head). Our class names map to the design's:
+   .position-list = .positions, .position-card = .position,
+   .position-header = .position__head. */
+
+.position-list {
+  list-style: none;
+  border-top: var(--rule);
+}
+
+.position-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding-block: var(--sp-4);
+  border-bottom: var(--rule-hair);
+}
+
+.position-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+.position-header h3 {
+  font-size: 1.25rem;
+}
+
+/* "Requirements" label, as a kicker */
+.position-card h4 {
+  margin-top: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-ink-2);
+  line-height: 1.3;
+}
+
+.position-description,
+.position-requirements {
+  max-width: var(--measure);
+  white-space: pre-wrap;
+}
+.position-requirements {
+  color: var(--c-ink-2);
+}
+
+/* The edit form replaces the row's text; keep its panel but drop the gap below */
+.position-card .content-form {
+  margin: 0;
+}

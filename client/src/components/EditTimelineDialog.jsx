@@ -3,6 +3,8 @@ import { deleteClubEvent, updateClubEvent } from '../api/clubContent.js';
 import { useAuth } from '../auth/AuthContext.js';
 import { formatEventDate, validateEvent } from '../lib/clubContent.js';
 import EventFields from './EventFields.jsx';
+import '../styles/components/timeline-dialog.css';
+import '../styles/components/content-form.css';
 
 // SH10: the "Edit timeline" pop-up.
 // List view: every event (name and date, no description) in a scrolling list,

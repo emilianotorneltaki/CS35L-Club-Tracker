@@ -1,0 +1,35 @@
+/* File pickers: the native "Choose file" button looks like .btn--secondary
+   (club-board.css section 6; the design has no file input of its own).
+   Used by LogoUploadForm and ClubDescriptionEditor. */
+
+.logo-upload-form input[type="file"],
+.description-editor-page input[type="file"] {
+  max-width: 100%;
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--c-ink-2);
+}
+:is(.logo-upload-form, .description-editor-page) input[type="file"]::file-selector-button {
+  min-height: 44px;
+  margin-right: var(--sp-3);
+  padding: 0.55rem 1.125rem;
+  background: transparent;
+  color: var(--c-ink);
+  border: 2px solid var(--c-ink);
+  border-radius: var(--r-1);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+:is(.logo-upload-form, .description-editor-page) input[type="file"]:hover::file-selector-button {
+  background: var(--c-ink);
+  color: var(--c-paper);
+}
+:is(.logo-upload-form, .description-editor-page) input[type="file"]:disabled::file-selector-button {
+  background: var(--c-disabled-bg);
+  color: var(--c-disabled-ink);
+  border-style: dashed;
+  border-color: var(--c-border);
+  cursor: not-allowed;
+}

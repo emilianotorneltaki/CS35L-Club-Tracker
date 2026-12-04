@@ -1,0 +1,139 @@
+/* Club timeline: ClubTimeline (club-board.css section 14).
+   The design wraps each event's text in .tl-body / .tl-card. Our <li> holds
+   the dot, date, name and description as siblings, so the <li> is the grid:
+   date in the left column, text in the right, the rule drawn by ::before and
+   the square marker by .timeline-dot. The highlighted card (SH5) is drawn by
+   ::after behind the text. */
+
+.timeline-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--sp-5);
+}
+
+.timeline {
+  --tl-date-col: 7.25rem;
+  --tl-line-x: calc(var(--tl-date-col) + var(--sp-4)); /* left edge of the rule */
+  list-style: none;
+}
+
+.timeline-item {
+  position: relative;
+  isolation: isolate; /* keeps the highlight card (z-index: -1) above the page */
+  display: grid;
+  grid-template-columns: var(--tl-date-col) minmax(0, 1fr);
+  column-gap: var(--sp-4);
+  row-gap: var(--sp-1);
+  align-content: start;
+  padding-bottom: var(--sp-5);
+}
+
+/* The rule joining this event to the next */
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: var(--tl-line-x);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--c-ink);
+}
+.timeline-item:last-child::before {
+  background: transparent;
+}
+
+/* Square marker on the rule */
+.timeline-dot {
+  position: absolute;
+  left: calc(var(--tl-line-x) - 7px);
+  top: 0.4rem;
+  width: 16px;
+  height: 16px;
+  background: var(--c-paper);
+  border: 2px solid var(--c-ink);
+}
+
+.timeline-date {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  padding-top: 0.3rem;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--c-ink);
+}
+
+.timeline-name,
+.timeline-description {
+  grid-column: 2;
+  padding-left: var(--sp-5);
+}
+.timeline-name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.timeline-description {
+  color: var(--c-ink-2);
+  font-size: var(--fs-small);
+  white-space: pre-wrap;
+}
+
+/* SH5: the deadline a notification linked to (.is-highlight .tl-card) */
+.timeline-item.highlighted::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(var(--tl-line-x) + var(--sp-5) - var(--sp-3));
+  right: 0;
+  top: calc(-1 * var(--sp-2));
+  bottom: calc(var(--sp-5) - var(--sp-3));
+  background: var(--c-highlight-soft);
+  outline: 2px solid var(--c-ink);
+}
+.timeline-item.highlighted .timeline-name,
+.timeline-item.highlighted .timeline-description {
+  padding-right: var(--sp-3);
+}
+.timeline-item.highlighted .timeline-description {
+  color: var(--c-ink); /* ink-2 isn't checked against the highlight */
+}
+.timeline-item.highlighted .timeline-dot {
+  background: var(--c-ink); /* the design's .is-key filled marker */
+}
+
+/* Narrow: one column, date above the text, rule down the left edge */
+@container app (max-width: 34rem) {
+  .timeline {
+    --tl-line-x: 0px;
+    --tl-date-h: calc(var(--fs-mono) * 1.35 + var(--sp-2)); /* date line + its gap */
+  }
+  .timeline-item {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sp-1);
+  }
+  .timeline-date {
+    grid-row: auto;
+    padding: 0 0 var(--sp-1) var(--sp-5);
+    text-align: left;
+  }
+  .timeline-name,
+  .timeline-description {
+    grid-column: 1;
+  }
+  .timeline-dot {
+    top: calc(var(--tl-date-h) + 0.25rem);
+  }
+  /* The last event keeps the rule beside its date */
+  .timeline-item:last-child::before {
+    background: var(--c-ink);
+    bottom: auto;
+    height: var(--tl-date-h);
+  }
+  .timeline-item.highlighted::after {
+    top: calc(var(--tl-date-h) - var(--sp-2));
+  }
+}

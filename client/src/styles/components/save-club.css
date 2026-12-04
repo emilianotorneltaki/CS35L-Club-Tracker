@@ -1,0 +1,19 @@
+/* Save / Saved toggle for students: SaveClubButton (club-board.css
+   sections 6 buttons, 7 .error-msg). Saved reads as "on" the way a pressed
+   .chip does: filled with ink. The ★ / ☆ in the label also says it. */
+
+.save-club {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+}
+.save-club .btn[aria-pressed="true"]:not(:disabled) {
+  background: var(--c-ink);
+  color: var(--c-paper);
+  border-color: var(--c-ink);
+}
+.save-club .btn[aria-pressed="true"]:not(:disabled):hover {
+  background: transparent;
+  color: var(--c-ink);
+}

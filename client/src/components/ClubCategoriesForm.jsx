@@ -3,6 +3,8 @@ import CategoryChips from './CategoryChips.jsx';
 import { getCategories, setClubCategories } from '../api/categories.js';
 import { getClub } from '../api/clubs.js';
 import { useAuth } from '../auth/AuthContext.js';
+import '../styles/components/club-owner-tools.css';
+import '../styles/components/content-form.css';
 
 const MAX = 3;
 
@@ -48,7 +50,7 @@ export default function ClubCategoriesForm({ clubId }) {
     }
     
     return (
-        <section>
+        <section className="club-categories-form">
             <h2 className="section-heading">Categories</h2>
             <p className="owner-note">
                 Pick up to {MAX} so students can find you by category ({selected.length}/{MAX})

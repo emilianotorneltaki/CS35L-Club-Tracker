@@ -1,0 +1,47 @@
+/* Owner tools at the top of the club page: LogoUploadForm and
+   ClubCategoriesForm (club-board.css sections 5 .section-head, 6 buttons,
+   7 forms, 8 chips, 12 .panel). The chips themselves come from
+   styles/chips.css via CategoryChips. */
+
+/* Logo upload: label + file picker, then the Upload button, in a .panel */
+.logo-upload-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3) var(--sp-4);
+  max-width: 40rem;
+  padding: var(--sp-5);
+  background: var(--c-paper-raised);
+  border: 2px solid var(--c-ink);
+}
+.logo-upload-form label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  flex: 1 1 16rem;
+  min-width: 0;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.logo-upload-form .error {
+  flex-basis: 100%;
+}
+
+/* Categories: heading with the thick rule (.section-head), note, chips, Save */
+.club-categories-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-4);
+}
+.club-categories-form > h2 {
+  align-self: stretch;
+  margin: 0;
+  padding-top: var(--sp-3);
+  border-top: var(--rule-thick);
+}
+.club-categories-form > :is(.owner-note, .success, .status) {
+  align-self: stretch;
+  margin: 0;
+}

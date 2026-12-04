@@ -150,6 +150,8 @@ router.put('/description/draft', async (req, res) => {
       return res.status(500).json({ error: error.message });
     }
 
+    await removeUnusedDraftImages(club.id, data.draft_images || []);
+
     res.json({
       message: 'Draft saved successfully.',
       club: data,
@@ -297,6 +299,23 @@ router.get('/description', async (req, res) => {
 
 const DRAFT_BUCKET = 'club-drafts';
 const PUBLISHED_BUCKET = 'club-images';
+
+async function removeUnusedDraftImages(clubId, keptPaths) {
+  const {data: files, error } = await supabase.storage.from(DRAFT_BUCKET).list(clubId, { limit: 1000 });
+  if (error) {
+    console.error('Could not list draft images:', error.message);
+    return;
+  }
+
+  const unused = files.map((file) => `${clubId}/${file.name}`).filter((path) => !keptPaths.includes(path));
+  if (unused.length === 0) return;
+
+  const { error: removeError } = await supabase.storage.from(DRAFT_BUCKET).remove(unused);
+  if (removeError) {
+    console.error('Could not delete unused draft images: ', removeError.message);
+    return;
+  }
+}
 
 function getPublishedImagePath(url, clubId) {
   if (typeof url !== 'string') return null;

@@ -80,6 +80,37 @@ create table if not exists public.saved_clubs (
 
 alter table public.saved_clubs enable row level security;
 
+-- MH8: Storage buckets for club description images.
+-- Draft images are private; published images are publicly accessible.
+-- Both buckets accept JPG and PNG images up to 5 MB.
+
+insert into storage.buckets (
+  id,
+  name,
+  public,
+  file_size_limit,
+  allowed_mime_types
+)
+values
+  (
+    'club-drafts',
+    'club-drafts',
+    false,
+    5242880,
+    array['image/jpeg', 'image/png']
+  ),
+  (
+    'club-images',
+    'club-images',
+    true,
+    5242880,
+    array['image/jpeg', 'image/png']
+  )
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
 -- SH6: url for logo picture --
 alter table public.clubs add column if not exists logo_url text;
 
@@ -87,6 +118,7 @@ alter table public.clubs add column if not exists logo_url text;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('club-logos', 'club-logos', true, 2097152, array['image/png', 'image/jpeg']) -- 2097152 is 2MB (2*1024*1024) which is the file limit size we chose--
 on conflict (id) do nothing;
+
 -- SH5: per-student notification settings. A student with no row gets the
 -- defaults, so deadline notifications are on until they turn them off.
 create table if not exists public.student_settings (

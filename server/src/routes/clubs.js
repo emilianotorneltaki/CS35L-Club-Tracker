@@ -1,6 +1,8 @@
 import express from 'express';
 import crypto from 'node:crypto';
 import { supabase } from '../services/supabase.js';
+import { uploadImages } from '../middleware/upload.js';
+
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validateLink } from '../utils/links.js';
 import { parseLogo, detectImageType, squareLogo } from '../middleware/uploadLogo.js';
@@ -8,6 +10,7 @@ import { isClubAccount } from '../controllers/auth.js';
 import { validateApplication } from '../utils/application.js';
 
 const router = express.Router();
+const MAX_DESCRIPTION_LENGTH = 2000;
 
 router.post('/signup', async (req, res) => {
     const { name, email, password} = req.body;
@@ -41,6 +44,428 @@ router.post('/signup', async (req, res) => {
         return res.status(500).json({ error: insertError.message });
     }
     res.status(201).json({ message: "Check your email to verify your account." });
+});
+
+
+async function getAuthenticatedClub(req, res) {
+  const authorization = req.headers.authorization || '';
+  const token = authorization.startsWith('Bearer ')
+    ? authorization.slice(7)
+    : null;
+
+  if (!token) {
+    res.status(401).json({ error: 'Login required.' });
+    return null;
+  }
+
+  const { data: userData, error: authError } =
+    await supabase.auth.getUser(token);
+
+  if (authError || !userData.user) {
+    res.status(401).json({ error: 'Invalid login session.' });
+    return null;
+  }
+
+  const { data: club, error: clubError } = await supabase
+    .from('clubs')
+    .select('*')
+    .eq('owner_id', userData.user.id)
+    .maybeSingle();
+
+  if (clubError) {
+    res.status(500).json({ error: clubError.message });
+    return null;
+  }
+
+  if (!club) {
+    res.status(403).json({ error: 'Club account required.' });
+    return null;
+  }
+
+  return club;
+}
+
+router.put('/description/draft', async (req, res) => {
+  try {
+    const club = await getAuthenticatedClub(req, res);
+    if (!club) return;
+
+    const { description, images } = req.body;
+
+    if (typeof description !== 'string') {
+      return res.status(400).json({
+        error: 'Description must be text.',
+      });
+    }
+
+    if (description.length > MAX_DESCRIPTION_LENGTH) {
+      return res.status(400).json({
+        error: `Description must be ${MAX_DESCRIPTION_LENGTH} characters or fewer.`,
+      });
+    }
+
+    if (images !== undefined) {
+      if (
+    	!Array.isArray(images) ||
+        images.length > 10 ||
+	!images.every(
+	  (path) =>
+	    typeof path === 'string' &&
+	    path.startsWith(`${club.id}/`) &&
+	    /^[a-f0-9-]+\/[a-f0-9-]+\.(jpg|png)$/.test(path)
+        )
+      ) {
+      return res.status(400).json({
+        error: 'Invalid image paths.',
+      });
+    }
+
+    for (const path of images) {
+      const filename = path.slice(`${club.id}/`.length);
+
+      const { data, error } = await supabase.storage
+        .from('club-drafts')
+        .info(`${club.id}/${filename}`);
+
+      if (error || !data) {
+        return res.status(400).json({
+          error: 'One or more draft images do not exist.',
+        });
+      }
+   }
+}
+
+
+    const { data, error } = await supabase
+      .from('clubs')
+      .update({
+  	draft_description: description,
+  	...(images !== undefined ? { draft_images: images } : {}),
+	})
+      .eq('id', club.id)
+      .select('id, draft_description, draft_images')
+      .single();
+
+    if (error) {
+      return res.status(500).json({ error: error.message });
+    }
+
+    await removeUnusedDraftImages(club.id, data.draft_images || []);
+
+    res.json({
+      message: 'Draft saved successfully.',
+      club: data,
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Could not save draft.' });
+  }
+});
+
+router.post('/description/publish', async (req, res) => {
+  const uploadedPaths = [];
+  let databaseUpdated = false;
+
+  try {
+    const club = await getAuthenticatedClub(req, res);
+    if (!club) return;
+
+    if (club.draft_description.length > MAX_DESCRIPTION_LENGTH) {
+      return res.status(400).json({
+        error: `Description must be ${MAX_DESCRIPTION_LENGTH} characters or fewer.`,
+      });
+    }
+
+    const oldPublishedPaths = (club.published_images || [])
+      .map((url) => getPublishedImagePath(url, club.id))
+      .filter(Boolean);
+
+    const publishedImages = [];
+
+    for (const draftPath of club.draft_images || []) {
+      const { data: image, error: downloadError } =
+        await supabase.storage
+          .from(DRAFT_BUCKET)
+          .download(draftPath);
+
+      if (downloadError) throw downloadError;
+
+      const extension = draftPath.endsWith('.png')
+        ? 'png'
+        : 'jpg';
+
+      const contentType = extension === 'png'
+        ? 'image/png'
+        : 'image/jpeg';
+
+      const publishedPath =
+        `${club.id}/${crypto.randomUUID()}.${extension}`;
+
+      const { error: uploadError } =
+        await supabase.storage
+          .from(PUBLISHED_BUCKET)
+          .upload(publishedPath, image, {
+            contentType,
+            upsert: false,
+          });
+
+      if (uploadError) throw uploadError;
+
+      uploadedPaths.push(publishedPath);
+
+      const { data: publicData } = supabase.storage
+        .from(PUBLISHED_BUCKET)
+        .getPublicUrl(publishedPath);
+
+      publishedImages.push(publicData.publicUrl);
+    }
+
+    const { data, error } = await supabase
+      .from('clubs')
+      .update({
+        published_description: club.draft_description,
+        published_images: publishedImages,
+      })
+      .eq('id', club.id)
+      .select('id, published_description, published_images')
+      .single();
+
+    if (error) throw error;
+
+    databaseUpdated = true;
+
+    const obsoletePaths = oldPublishedPaths.filter(
+      (path) => !uploadedPaths.includes(path)
+    );
+
+    if (obsoletePaths.length > 0) {
+      try {
+        const { error: cleanupError } = await supabase.storage
+          .from(PUBLISHED_BUCKET)
+          .remove(obsoletePaths);
+
+        if (cleanupError) {
+          console.error(
+            'Old published image cleanup failed:',
+            cleanupError.message
+          );
+        }
+      } catch (cleanupError) {
+        console.error(
+          'Old published image cleanup failed:',
+          cleanupError.message
+        );
+      }
+    }
+
+    return res.json({
+      message: 'Description published successfully.',
+      club: data,
+    });
+  } catch (error) {
+    if (!databaseUpdated && uploadedPaths.length > 0) {
+      await supabase.storage
+        .from(PUBLISHED_BUCKET)
+        .remove(uploadedPaths);
+    }
+
+    console.error('Publish failed:', error.message);
+
+    return res.status(500).json({
+      error: 'Could not publish description.',
+    });
+  }
+});
+
+router.get('/description', async (req, res) => {
+  try {
+    const club = await getAuthenticatedClub(req, res);
+    if (!club) return;
+
+    res.json({
+      id: club.id,
+      name: club.name,
+      draft_description: club.draft_description,
+      published_description: club.published_description,
+      draft_images: club.draft_images,
+      published_images: club.published_images,
+    });
+  } catch (error) {
+    res.status(500).json({
+      error: 'Could not load club description.',
+    });
+  }
+});
+
+
+const DRAFT_BUCKET = 'club-drafts';
+const PUBLISHED_BUCKET = 'club-images';
+
+async function removeUnusedDraftImages(clubId, keptPaths) {
+  const {data: files, error } = await supabase.storage.from(DRAFT_BUCKET).list(clubId, { limit: 1000 });
+  if (error) {
+    console.error('Could not list draft images:', error.message);
+    return;
+  }
+
+  const unused = files.map((file) => `${clubId}/${file.name}`).filter((path) => !keptPaths.includes(path));
+  if (unused.length === 0) return;
+
+  const { error: removeError } = await supabase.storage.from(DRAFT_BUCKET).remove(unused);
+  if (removeError) {
+    console.error('Could not delete unused draft images: ', removeError.message);
+    return;
+  }
+}
+
+function getPublishedImagePath(url, clubId) {
+  if (typeof url !== 'string') return null;
+
+  const { data } = supabase.storage
+    .from(PUBLISHED_BUCKET)
+    .getPublicUrl(`${clubId}/`);
+
+  const prefix = data.publicUrl;
+
+  if (!url.startsWith(prefix)) return null;
+
+  const filename = url.slice(prefix.length);
+
+  if (!/^[a-f0-9-]+\.(jpg|png)$/.test(filename)) {
+    return null;
+  }
+
+  return `${clubId}/${filename}`;
+}
+
+router.get('/description/images', async (req, res) => {
+  try {
+    const club = await getAuthenticatedClub(req, res);
+    if (!club) return;
+
+    const paths = club.draft_images || [];
+
+    if (paths.length === 0) {
+      return res.json({ images: [] });
+    }
+
+    const { data, error } = await supabase.storage
+      .from(DRAFT_BUCKET)
+      .createSignedUrls(paths, 3600);
+
+    if (error) throw error;
+
+    return res.json({
+      images: data.map((image) => ({
+        path: image.path,
+        url: image.signedUrl,
+      })),
+    });
+  } catch (error) {
+    return res.status(500).json({
+      error: 'Could not load draft images.',
+    });
+  }
+});
+
+function detectDescriptionImageType(buffer) {
+  if (
+    buffer.length >= 3 &&
+    buffer[0] === 0xff &&
+    buffer[1] === 0xd8 &&
+    buffer[2] === 0xff
+  ) {
+    return { mime: 'image/jpeg', extension: 'jpg' };
+  }
+
+  const pngSignature = [
+    0x89, 0x50, 0x4e, 0x47,
+    0x0d, 0x0a, 0x1a, 0x0a,
+  ];
+
+  if (
+    buffer.length >= 8 &&
+    pngSignature.every((byte, i) => buffer[i] === byte)
+  ) {
+    return { mime: 'image/png', extension: 'png' };
+  }
+
+  return null;
+}
+
+router.post('/description/images', async (req, res) => {
+  try {
+    const club = await getAuthenticatedClub(req, res);
+    if (!club) return;
+
+    uploadImages(req, res, async (uploadError) => {
+      if (uploadError) {
+        return res.status(400).json({
+          error: uploadError.code === 'LIMIT_FILE_SIZE'
+            ? 'Each image must be 5 MB or smaller.'
+            : uploadError.message,
+        });
+      }
+
+      const files = req.files || [];
+
+      if (files.length === 0) {
+        return res.status(400).json({
+          error: 'Please select at least one image.',
+        });
+      }
+
+      const uploadedPaths = [];
+
+      try {
+        const validated = files.map((file) => {
+          const detected = detectDescriptionImageType(file.buffer);
+
+          if (!detected) {
+            throw new Error(
+              `${file.originalname}: Only valid JPG and PNG images are allowed.`
+            );
+          }
+
+          return { file, detected };
+        });
+
+        for (const { file, detected } of validated) {
+          const path =
+            `${club.id}/${crypto.randomUUID()}.${detected.extension}`;
+
+          const { error } = await supabase.storage
+            .from(DRAFT_BUCKET)
+            .upload(path, file.buffer, {
+              contentType: detected.mime,
+              upsert: false,
+            });
+
+          if (error) throw error;
+
+          uploadedPaths.push(path);
+        }
+
+        return res.status(201).json({
+          message: 'Images uploaded successfully.',
+          paths: uploadedPaths,
+        });
+      } catch (error) {
+        if (uploadedPaths.length > 0) {
+          await supabase.storage
+            .from(DRAFT_BUCKET)
+            .remove(uploadedPaths);
+        }
+
+        return res.status(400).json({
+          error: error.message || 'Image upload failed.',
+        });
+      }
+    });
+  } catch (error) {
+    return res.status(500).json({
+      error: 'Could not upload images.',
+    });
+  }
 });
 
 

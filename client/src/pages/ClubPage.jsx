@@ -28,12 +28,12 @@ export default function ClubPage() {
   // MH9: show new application settings without reloading (keeps the links).
   function handleApplicationSaved(updated) {
     setResult((prev) => ({ ...prev, club: { ...prev.club, ...updated } }));
-  }  
-  
+  }
+
   function handleLogoUploaded(logoUrl) {
     setResult((prev) => ({
       ...prev,
-      club: {...prev.club, logo_url: logoUrl},
+      club: { ...prev.club, logo_url: logoUrl },
     }));
   }
 
@@ -68,12 +68,26 @@ export default function ClubPage() {
     const isOwner = Boolean(user?.clubId) && user.clubId === club.id;
     content = (
       <article className="club-page">
-        <header className='club-header'>
-            <ClubLogo name={club.name} logoUrl={club.logo_url} />
-            <h1 className="page-title">{club.name}</h1>
+        <header className="club-header">
+          <ClubLogo name={club.name} logoUrl={club.logo_url} />
+          <h1 className="page-title">{club.name}</h1>
         </header>
-        {isOwner && <LogoUploadForm clubId={club.id} onUploaded={handleLogoUploaded} />}
-        
+
+        {isOwner && (
+          <LogoUploadForm
+            clubId={club.id}
+            onUploaded={handleLogoUploaded}
+          />
+        )}
+
+        {isOwner && (
+          <p>
+            <Link to="/club/description">
+              Edit Club Description
+            </Link>
+          </p>
+        )}
+
         <SaveClubButton clubId={club.id} />
         <section className="club-description">
           {club.description ? (

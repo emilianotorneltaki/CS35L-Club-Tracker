@@ -1,0 +1,88 @@
+/* Owner forms for events and positions: ClubTimeline's "Add an event",
+   PositionForm, and the edit form inside EditTimelineDialog (which unboxes it
+   in timeline-dialog.css). Also the owner notes and success lines around them
+   (club-board.css sections 7 and 12). Used by ClubSections, ClubTimeline,
+   EventFields, EditTimelineDialog, PositionForm and RecruitmentSettings.
+   Inputs carry the design's .input / .textarea classes, so hover, focus,
+   invalid and disabled states come from styles/forms.css. */
+
+/* The form sits in the design's .panel */
+.content-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding: var(--sp-5);
+  margin-bottom: var(--sp-6);
+  background: var(--c-paper-raised);
+  border: 2px solid var(--c-ink);
+  border-radius: var(--r-0);
+}
+.content-form h2 {
+  font-size: 1.625rem;
+}
+
+/* Our labels wrap their input, so the label is the design's .field + .label.
+   It wraps as a row so "(required)" stays on the label's line; the control,
+   counter and error each take a full line under it. */
+.content-form label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2) 0.35rem;
+  min-width: 0;
+  color: var(--c-ink);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.content-form label > :is(input, textarea, .field-error) {
+  flex-basis: 100%;
+}
+/* ...and the controls inside it go back to body text */
+.content-form label :is(input, textarea) {
+  font-size: var(--fs-body);
+  font-weight: 400;
+}
+.content-form .char-count {
+  margin-left: auto;
+}
+.content-form button[type="submit"] {
+  align-self: flex-start;
+}
+
+/* Name + date side by side, stacking when there's no room */
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-5) var(--sp-4);
+}
+.form-row > label {
+  flex: 1 1 12rem;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+/* Owner-only notes: the design's .notice--edit (owner highlight) */
+.owner-note {
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-5);
+  background: var(--c-highlight-soft);
+  border: 2px solid var(--c-ink);
+  color: var(--c-ink);
+  font-size: var(--fs-small);
+}
+
+/* "Added" / "Saved" confirmations: the design's .notice--success */
+.success {
+  padding: var(--sp-3) var(--sp-4);
+  margin: 0 0 var(--sp-5);
+  background: var(--c-success-tint);
+  border: 2px solid var(--c-success);
+  color: var(--c-ink);
+  font-size: var(--fs-small);
+}

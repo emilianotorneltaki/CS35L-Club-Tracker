@@ -9,6 +9,8 @@ import {
   uploadClubImages,
   getDraftImagePreviews,
 } from '../services/clubDescription';
+import '../styles/components/club-page.css';
+import '../styles/components/description-editor.css';
 
 export default function ClubDescriptionPage({ accessToken }) {
   const [club, setClub] = useState(null);

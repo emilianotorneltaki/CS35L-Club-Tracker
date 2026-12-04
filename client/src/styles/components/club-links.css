@@ -1,0 +1,75 @@
+/* Club links: ClubLinks + AddLinkForm (club-board.css section 5
+   .section-head, 17 .linklist, 7 forms, 12 .panel).
+   The design's link icons need SVGs we don't render. */
+
+.club-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-4);
+}
+
+/* Section heading with the thick rule above (.section-head) */
+.club-links > h2 {
+  align-self: stretch;
+  padding-top: var(--sp-3);
+  border-top: var(--rule-thick);
+}
+
+.linklist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
+  list-style: none;
+}
+.linklist a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-weight: 700;
+}
+/* A missing link is a button that explains itself; same size as the real links */
+.linklist .link-btn {
+  min-height: 44px;
+  font-size: var(--fs-body);
+}
+
+/* Owner's "add a link" form, in a .panel */
+.add-link-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-4);
+  align-self: stretch;
+  max-width: 40rem;
+  padding: var(--sp-5);
+  background: var(--c-paper-raised);
+  border: 2px solid var(--c-ink);
+}
+.add-link-form label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  flex: 1 1 14rem;
+  min-width: 0;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.add-link-form label:first-of-type {
+  flex: 0 1 12rem;
+}
+.add-link-form label :is(input, select) {
+  font-size: var(--fs-body);
+  font-weight: 400;
+}
+.add-link-form .error {
+  flex-basis: 100%;
+}
+.add-link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  flex-basis: 100%;
+}

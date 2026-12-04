@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PositionForm from './PositionForm.jsx';
+import '../styles/components/positions.css';
 
 // The club's open positions. With canEdit, each one has an Edit button that
 // swaps it for a form; saving updates the list right away.

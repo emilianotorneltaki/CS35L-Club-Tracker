@@ -1,0 +1,117 @@
+/* Club description editor: ClubDescriptionPage + ClubDescriptionEditor
+   (club-board.css sections 6 buttons, 7 forms, 12 .panel, 16 .photos).
+   The editor and the "Currently published" panel are each a .panel.
+   The published-panel text and photo grid use .club-description /
+   .club-images from club-page.css. */
+
+.description-editor-page {
+  max-width: 56rem;
+}
+
+.description-editor-page section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  margin-bottom: var(--sp-6);
+  background: var(--c-paper-raised);
+  border: 2px solid var(--c-ink);
+  border-radius: var(--r-0);
+}
+.description-editor-page section > * {
+  max-width: 100%;
+}
+.description-editor-page section > :is(textarea, div, .club-images, .description-character-count) {
+  align-self: stretch;
+}
+.description-editor-page h3 {
+  margin-top: var(--sp-4);
+}
+.description-editor-page h4 {
+  margin-bottom: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-ink-2);
+}
+
+/* .label */
+.description-editor-page label {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: calc(-1 * var(--sp-2)); /* sit closer to its textarea */
+}
+
+.description-editor-page textarea {
+  min-height: 12rem;
+}
+
+/* .counter */
+.description-character-count {
+  text-align: right;
+  margin-top: calc(-1 * var(--sp-2));
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  color: var(--c-ink-2);
+}
+
+/* File picker: styles/components/file-input.css */
+
+/* Draft image lists (.photos) */
+.description-editor-page ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+  gap: var(--sp-3);
+  list-style: none;
+}
+.description-editor-page li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  background: var(--c-paper);
+  border: 1px solid var(--c-ink);
+  border-radius: var(--r-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  overflow-wrap: anywhere;
+}
+.description-editor-page li img {
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  background: var(--c-logo-bg);
+}
+
+/* Messages: error (.error-msg) and success */
+.description-editor-page [role="alert"] {
+  color: var(--c-error-ink);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.description-editor-page [role="status"] {
+  color: var(--c-success);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+/* Save Draft / Publish side by side */
+.description-editor-page section > .btn {
+  margin-top: var(--sp-2);
+}
+.description-editor-page section:has(> .btn) {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.description-editor-page section:has(> .btn) > :not(.btn) {
+  flex-basis: 100%;
+}
+
+.published-description-panel h2 {
+  font-size: var(--fs-h3);
+}

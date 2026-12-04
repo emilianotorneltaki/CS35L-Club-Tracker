@@ -5,7 +5,7 @@
 export default function CategoryChips({ categories, selected, onToggle, max }) {
     const full = max !== undefined && selected.length >= max;
     return (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        <div className="chips">
             {categories.map((category) => {
                 const on = selected.includes(category.id);
                 return (

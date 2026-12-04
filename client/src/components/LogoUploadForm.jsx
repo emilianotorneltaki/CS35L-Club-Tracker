@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { uploadClubLogo } from "../api/clubs";
 import { useAuth } from '../auth/AuthContext.js';
+import '../styles/components/club-owner-tools.css';
+import '../styles/components/file-input.css';
 
 const MAX_SIZE = 2 * 1024 * 1024;
 const ALLOWED_TYPES = ['image/png', 'image/jpeg'];

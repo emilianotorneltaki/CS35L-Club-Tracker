@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { addClubLink } from '../api/clubs.js';
 import { useAuth } from '../auth/AuthContext.js';
 import { LINK_TYPES } from '../linkTypes.js';
+import '../styles/components/club-links.css';
 
 // SH7: owner-only form to add a website or social media link to a club page.
 export default function AddLinkForm({ clubId, onAdded }) {
@@ -48,7 +49,7 @@ export default function AddLinkForm({ clubId, onAdded }) {
         <form className="add-link-form" onSubmit={handleSubmit}>
         <label>
             Type
-            <select value={type} onChange={(e) => setType(e.target.value)}>
+            <select className="select" value={type} onChange={(e) => setType(e.target.value)}>
             {LINK_TYPES.map((t) => (
                 <option key={t.id} value={t.id}>
                 {t.label}
@@ -59,6 +60,7 @@ export default function AddLinkForm({ clubId, onAdded }) {
         <label>
             Link
             <input
+            className="input"
             type="text"
             value={url}
             placeholder={placeholder}

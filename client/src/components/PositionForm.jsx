@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.js';
 import { validatePosition } from '../lib/clubContent.js';
+import '../styles/components/content-form.css';
 
 const EMPTY_POSITION = { title: '', description: '', requirements: '' };
 
@@ -56,6 +57,7 @@ export default function PositionForm({ clubId, position, onSaved, onCancel }) {
       <label>
         Position title <span className="required">(required)</span>
         <input
+          className="input"
           value={form.title}
           onChange={(e) => update('title', e.target.value)}
           aria-invalid={Boolean(errors.title)}
@@ -65,6 +67,7 @@ export default function PositionForm({ clubId, position, onSaved, onCancel }) {
       <label>
         Role description <span className="required">(required)</span>
         <textarea
+          className="textarea"
           rows={3}
           value={form.description}
           onChange={(e) => update('description', e.target.value)}
@@ -77,6 +80,7 @@ export default function PositionForm({ clubId, position, onSaved, onCancel }) {
       <label>
         Requirements
         <textarea
+          className="textarea"
           rows={3}
           value={form.requirements}
           onChange={(e) => update('requirements', e.target.value)}

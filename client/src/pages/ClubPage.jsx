@@ -10,6 +10,7 @@ import ClubLinks from '../components/ClubLinks.jsx';
 import LogoUploadForm from '../components/LogoUploadForm.jsx';
 import ClubLogo from '../components/ClubLogo.jsx';
 import ClubCategoriesForm from '../components/ClubCategoriesForm.jsx';
+import '../styles/components/club-page.css';
 
 
 // MH4: a club's page, showing its name and published description.

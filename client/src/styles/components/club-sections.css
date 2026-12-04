@@ -1,0 +1,35 @@
+/* Club page "Timeline" / "Open Positions" tabs: ClubSections
+   (club-board.css section 13 .section-nav). Our tabs are buttons with
+   role="tab", so the current one is [aria-selected="true"] rather than
+   the design's a[aria-current]. */
+
+.club-sections {
+  margin-top: var(--sp-4);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-5);
+  border-block: var(--rule);
+  margin-bottom: var(--sp-6);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 48px;
+  margin-bottom: -1px; /* the underline sits on the bottom rule */
+  color: var(--c-ink);
+  font-weight: 700;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+}
+.tab:hover {
+  color: var(--c-ink);
+  border-bottom-color: var(--c-ink);
+}
+.tab[aria-selected="true"] {
+  border-bottom-color: var(--c-accent);
+}

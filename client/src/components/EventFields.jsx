@@ -1,4 +1,5 @@
 import { EVENT_DESCRIPTION_MAX, EVENT_NAME_MAX } from '../lib/clubContent.js';
+import '../styles/components/content-form.css';
 
 // The name, date and description inputs shared by the "Add an event" form (SH9)
 // and the edit form inside the Edit timeline dialog (SH10).
@@ -13,6 +14,7 @@ export default function EventFields({ form, errors, onChange }) {
         <label>
           Event name
           <input
+            className="input"
             value={form.name}
             onChange={(e) => onChange('name', e.target.value)}
             aria-invalid={Boolean(errors.name)}
@@ -25,6 +27,7 @@ export default function EventFields({ form, errors, onChange }) {
         <label>
           Date
           <input
+            className="input"
             type="date"
             value={form.date}
             onChange={(e) => onChange('date', e.target.value)}
@@ -36,6 +39,7 @@ export default function EventFields({ form, errors, onChange }) {
       <label>
         Description
         <textarea
+          className="textarea"
           rows={3}
           value={form.description}
           onChange={(e) => onChange('description', e.target.value)}

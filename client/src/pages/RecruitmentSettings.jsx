@@ -4,6 +4,7 @@ import { getClubPositions } from '../api/clubContent.js';
 import { useAuth } from '../auth/AuthContext.js';
 import PositionForm from '../components/PositionForm.jsx';
 import PositionList from '../components/PositionList.jsx';
+import '../styles/components/content-form.css';
 
 // Club accounts add and edit their open recruitment positions here. They show
 // up under the "Open Positions" tab on the club's page.

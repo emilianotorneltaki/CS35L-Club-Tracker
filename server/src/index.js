@@ -4,6 +4,7 @@ import cors from 'cors';
 import authRoutes from './routes/auth.js';
 import clubsRouter from './routes/clubs.js';
 import clubContentRouter from './routes/clubContent.js';
+import notificationsRouter from './routes/notifications.js';
 import { supabase } from './services/supabase.js';
 
 const app = express();
@@ -14,6 +15,7 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/clubs', clubsRouter);
 app.use('/api/clubs', clubContentRouter);
+app.use('/api/notifications', notificationsRouter);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });

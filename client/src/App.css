@@ -75,6 +75,16 @@
 }
 
 /* Club page (MH4) */
+.page-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.page-nav .back-link {
+  margin-bottom: 0;
+}
 .back-link {
   display: inline-block;
   margin-bottom: 16px;
@@ -346,6 +356,22 @@ button.secondary {
   color: var(--accent);
   font-weight: 500;
 }
+/* SH5: the deadline a notification linked to. */
+.timeline-item.highlighted {
+  margin-left: -12px;
+  padding-left: 44px;
+  padding-right: 12px;
+  border-radius: 8px;
+  background: var(--accent-bg);
+  outline: 1px solid var(--accent-border);
+}
+.timeline-item.highlighted .timeline-dot {
+  left: 12px;
+  background: var(--accent);
+}
+.timeline-item.highlighted::before {
+  left: 19px;
+}
 .timeline-name {
   margin: 2px 0 4px;
   color: var(--text-h);
@@ -406,10 +432,68 @@ button.secondary {
   text-decoration: none;
 }
 
-.saved-clubs-link {
+.student-links {
   float: right;
+  display: flex;
+  gap: 8px;
 }
 
 .save-club {
   margin: 0 0 16px;
+}
+
+/* SH5: deadline notifications on the student dashboard */
+.deadline-notifications {
+  margin: 0 auto 24px;
+  max-width: 520px;
+  text-align: left;
+}
+.deadline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.deadline-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+.deadline-notifications ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.deadline-notification {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+  text-decoration: none;
+}
+.deadline-notification:hover {
+  border-color: var(--accent);
+}
+.deadline-club {
+  font-weight: 600;
+}
+.deadline-name {
+  grid-column: 1;
+  color: var(--text);
+}
+.deadline-time {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--accent);
+  font-weight: 600;
 }

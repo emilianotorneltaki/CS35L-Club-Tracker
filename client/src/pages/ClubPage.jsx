@@ -9,6 +9,8 @@ import ApplicationSettings from '../components/ApplicationSettings.jsx';
 import ClubLinks from '../components/ClubLinks.jsx';
 import LogoUploadForm from '../components/LogoUploadForm.jsx';
 import ClubLogo from '../components/ClubLogo.jsx';
+import ClubCategoriesForm from '../components/ClubCategoriesForm.jsx';
+
 
 // MH4: a club's page, showing its name and published description.
 export default function ClubPage() {
@@ -73,6 +75,14 @@ export default function ClubPage() {
             <h1 className="page-title">{club.name}</h1>
         </header>
         {isOwner && <LogoUploadForm clubId={club.id} onUploaded={handleLogoUploaded} />}
+        {/* NH1: owner picks categories, everyone else sees them */}
+        {isOwner ? (
+          <ClubCategoriesForm clubId={club.id} />
+        ) : (
+          club.categories?.length > 0 && (
+            <p>Categories: {club.categories.map((c) => c.name).join(', ')}</p>
+          )
+        )}
         
         <SaveClubButton clubId={club.id} />
         <section className="club-description">

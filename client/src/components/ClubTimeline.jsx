@@ -7,6 +7,7 @@ import {
   validateEvent,
 } from '../lib/clubContent.js';
 import EventFields from './EventFields.jsx';
+import EditTimelineDialog from './EditTimelineDialog.jsx';
 
 const EMPTY_EVENT = { name: '', date: '', description: '' };
 
@@ -15,6 +16,7 @@ const EMPTY_EVENT = { name: '', date: '', description: '' };
 // SH5 deadline notification) is highlighted and scrolled into view.
 export default function ClubTimeline({ clubId, events, onEventsChange, canEdit, highlightId }) {
   const highlightRef = useRef(null);
+  const [editorOpen, setEditorOpen] = useState(false);
   const hasHighlight = Boolean(highlightId) && events.some((e) => e.id === highlightId);
 
   useEffect(() => {
@@ -26,7 +28,24 @@ export default function ClubTimeline({ clubId, events, onEventsChange, canEdit, 
       {canEdit && (
         <AddEventForm
           clubId={clubId}
-          onAdded={(event) => onEventsChange(sortEvents([...events, event]))}
+          onAdded={(event) => onEventsChange((prev) => sortEvents([...prev, event]))}
+        />
+      )}
+      {canEdit && events.length > 0 && (
+        <div className='timeline-toolbar'>
+          <button type='button' onClick={() => setEditorOpen(true)}>
+            Edit timeline
+          </button>
+        </div>
+      )}
+      {canEdit && editorOpen && (
+        <EditTimelineDialog 
+          clubId={clubId} 
+          events={events} 
+          onSaved={(saved) => 
+            onEventsChange((prev) => sortEvents(prev.map((e) => (e.id === saved.id ? saved : e))))} 
+          onDeleted={(id) => onEventsChange((prev) => prev.filter((e) => e.id !== id))}
+          onClose={() => setEditorOpen(false)}
         />
       )}
       {events.length === 0 ? (

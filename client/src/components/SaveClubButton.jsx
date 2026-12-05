@@ -6,7 +6,7 @@ import '../styles/components/save-club.css';
 // Saved clubs: lets a logged-in student save or unsave a club.
 // Renders nothing for visitors who aren't logged in and for club accounts.
 export default function SaveClubButton({ clubId }) {
-  const { user, token } = useAuth();
+  const { user } = useAuth();
   const isStudent = Boolean(user) && !user.clubId;
   // null while we're still checking whether this club is already saved.
   const [saved, setSaved] = useState(null);
@@ -16,7 +16,7 @@ export default function SaveClubButton({ clubId }) {
   useEffect(() => {
     if (!isStudent) return;
     let cancelled = false;
-    getSavedClubs(token)
+    getSavedClubs()
       .then((clubs) => {
         if (!cancelled) setSaved(clubs.some((c) => c.id === clubId));
       })
@@ -29,7 +29,7 @@ export default function SaveClubButton({ clubId }) {
     return () => {
       cancelled = true;
     };
-  }, [isStudent, token, clubId]);
+  }, [isStudent, user, clubId]);
 
   if (!isStudent) return null;
 
@@ -38,10 +38,10 @@ export default function SaveClubButton({ clubId }) {
     setBusy(true);
     try {
       if (saved) {
-        await unsaveClub(clubId, token);
+        await unsaveClub(clubId);
         setSaved(false);
       } else {
-        await saveClub(clubId, token);
+        await saveClub(clubId);
         setSaved(true);
       }
     } catch (err) {

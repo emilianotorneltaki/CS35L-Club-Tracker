@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { uploadClubLogo } from "../api/clubs";
-import { useAuth } from '../auth/AuthContext.js';
 import '../styles/components/club-owner-tools.css';
 import '../styles/components/file-input.css';
 
@@ -9,7 +8,6 @@ const ALLOWED_TYPES = ['image/png', 'image/jpeg'];
 const INVALID_MSG = 'Invalid file type or size.';
 
 export default function LogoUploadForm({ clubId, onUploaded }) {
-    const { token } = useAuth();
     const [file, setFile] = useState(null);
     const [error, setError] = useState('');
     const [saving, setSaving] = useState(false);
@@ -35,7 +33,7 @@ export default function LogoUploadForm({ clubId, onUploaded }) {
         setError('');
         setSaving(true);
         try {
-            const { logo_url } = await uploadClubLogo(clubId, file, token);
+            const { logo_url } = await uploadClubLogo(clubId, file);
             onUploaded(logo_url);
             setFile(null);
             form.reset();

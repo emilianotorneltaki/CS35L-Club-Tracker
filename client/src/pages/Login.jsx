@@ -20,8 +20,9 @@ export default function Login() {
     setError('');
     setSubmitting(true);
     try {
-      const { session } = await api('/auth/student/login', { method: 'POST', body: form });
-      await startSession(session.access_token);
+      // The server puts the session in httpOnly cookies; the response has no token.
+      await api('/auth/student/login', { method: 'POST', body: form });
+      await startSession();
       navigate('/dashboard');
     } catch (err) {
       setError(err.message);

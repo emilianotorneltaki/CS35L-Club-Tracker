@@ -2,16 +2,14 @@
 const API_URL =
   import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
-async function request(path, token, options = {}) {
-  if (!token) {
-    throw new Error('Please log in to your club account.');
-  }
-
+// The login session travels in httpOnly cookies. These calls are cross-origin
+// to the API, so the cookies are only sent with credentials: 'include'.
+async function request(path, options = {}) {
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
       ...options.headers,
     },
   });
@@ -25,28 +23,24 @@ async function request(path, token, options = {}) {
   return data;
 }
 
-export function getClubDescription(token) {
-  return request('/api/clubs/description', token);
+export function getClubDescription() {
+  return request('/api/clubs/description');
 }
 
-export function saveClubDraft(token, description, images) {
-  return request('/api/clubs/description/draft', token, {
+export function saveClubDraft(description, images) {
+  return request('/api/clubs/description/draft', {
     method: 'PUT',
     body: JSON.stringify({ description, images }),
   });
 }
 
-export function publishClubDescription(token) {
-  return request('/api/clubs/description/publish', token, {
+export function publishClubDescription() {
+  return request('/api/clubs/description/publish', {
     method: 'POST',
   });
 }
 
-export async function uploadClubImages(token, images) {
-  if (!token) {
-    throw new Error('Please log in to your club account.');
-  }
-
+export async function uploadClubImages(images) {
   const formData = new FormData();
 
   for (const image of images) {
@@ -57,9 +51,7 @@ export async function uploadClubImages(token, images) {
     `${API_URL}/api/clubs/description/images`,
     {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      credentials: 'include',
       body: formData,
     }
   );
@@ -73,6 +65,6 @@ export async function uploadClubImages(token, images) {
   return data.paths;
 }
 
-export function getDraftImagePreviews(token) {
-  return request('/api/clubs/description/images', token);
+export function getDraftImagePreviews() {
+  return request('/api/clubs/description/images');
 }

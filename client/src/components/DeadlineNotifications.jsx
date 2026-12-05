@@ -5,7 +5,6 @@ import {
   getNotificationSettings,
   updateNotificationSettings,
 } from '../api/notifications.js';
-import { useAuth } from '../auth/AuthContext.js';
 import { timeLeftLabel, upcomingDeadlines } from '../lib/deadlines.js';
 import '../styles/components/deadline-notifications.css';
 
@@ -13,14 +12,13 @@ import '../styles/components/deadline-notifications.css';
 // Each one links to the club's page with that deadline marked for highlighting.
 // The student can turn these notifications off and back on.
 export default function DeadlineNotifications() {
-  const { token } = useAuth();
   const [result, setResult] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getNotificationSettings(token), getDeadlineNotifications(token)])
+    Promise.all([getNotificationSettings(), getDeadlineNotifications()])
       .then(([settings, items]) => {
         if (!cancelled) setResult({ enabled: settings.deadlineNotifications, items, error: null });
       })
@@ -30,15 +28,15 @@ export default function DeadlineNotifications() {
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, []);
 
   async function toggle(enabled) {
     setSaving(true);
     setSaveError('');
     try {
-      await updateNotificationSettings(token, { deadlineNotifications: enabled });
+      await updateNotificationSettings({ deadlineNotifications: enabled });
       // Turning them back on needs a fresh list: the server sent none while off.
-      const items = enabled ? await getDeadlineNotifications(token) : [];
+      const items = enabled ? await getDeadlineNotifications() : [];
       setResult({ enabled, items, error: null });
     } catch (err) {
       setSaveError(err.message);

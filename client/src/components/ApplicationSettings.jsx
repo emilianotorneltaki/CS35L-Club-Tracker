@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { updateApplication } from '../api/clubs.js';
-import { useAuth } from '../auth/AuthContext.js';
 import '../styles/components/apply.css';
 
 const MAX_REASON_LENGTH = 100;
@@ -8,7 +7,6 @@ const MAX_REASON_LENGTH = 100;
 // MH9: owner-only form to set the application link, status, and explanation.
 // The server does the real validation; this form just shows its error message.
 export default function ApplicationSettings({ club, onSaved }) {
-    const { token } = useAuth();
     const [url, setUrl] = useState(club.application_url ?? '');
     const [status, setStatus] = useState(club.application_status ?? 'not_accepting');
     const [reason, setReason] = useState(club.status_reason ?? '');
@@ -25,7 +23,6 @@ export default function ApplicationSettings({ club, onSaved }) {
             const updated = await updateApplication(
                 club.id,
                 { application_status: status, application_url: url, status_reason: reason },
-                token,
             );
             onSaved(updated);
             setSaved(true);

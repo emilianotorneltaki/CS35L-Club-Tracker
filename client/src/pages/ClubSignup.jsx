@@ -20,6 +20,7 @@ export default function ClubSignup() {
         try {
             const res = await fetch(`${API_URL}/api/clubs/signup`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name, email, password }),
             });

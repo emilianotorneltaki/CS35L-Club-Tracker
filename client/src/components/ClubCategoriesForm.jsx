@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import CategoryChips from './CategoryChips.jsx';
 import { getCategories, setClubCategories } from '../api/categories.js';
 import { getClub } from '../api/clubs.js';
-import { useAuth } from '../auth/AuthContext.js';
 import '../styles/components/club-owner-tools.css';
 import '../styles/components/content-form.css';
 
@@ -10,7 +9,6 @@ const MAX = 3;
 
 // NH1: a club picks up to 3 categories so students can find it
 export default function ClubCategoriesForm({ clubId }) {
-    const { token } = useAuth();
     const [categories, setCategories] = useState([]);
     const [selected, setSelected] = useState([]);
     const [status, setStatus] = useState('');
@@ -40,7 +38,7 @@ export default function ClubCategoriesForm({ clubId }) {
         setError('');
         setStatus('');
         try {
-            await setClubCategories(clubId, selected, token);
+            await setClubCategories(clubId, selected);
             setStatus('Categories saved.');
         } catch (err) {
             setError(err.message);

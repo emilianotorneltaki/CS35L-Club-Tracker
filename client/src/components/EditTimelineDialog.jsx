@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { deleteClubEvent, updateClubEvent } from '../api/clubContent.js';
-import { useAuth } from '../auth/AuthContext.js';
 import { formatEventDate, validateEvent } from '../lib/clubContent.js';
 import EventFields from './EventFields.jsx';
 import '../styles/components/timeline-dialog.css';
@@ -114,7 +113,6 @@ export default function EditTimelineDialog({ clubId, events, onSaved, onDeleted,
 }
 
 function EditEventForm({ clubId, event, onSaved, onDeleted, onCancel }) {
-  const { token } = useAuth();
   const [form, setForm] = useState({
     name: event.name,
     date: event.date,
@@ -148,7 +146,7 @@ function EditEventForm({ clubId, event, onSaved, onDeleted, onCancel }) {
 
     setBusy(true);
     try {
-      onSaved(await updateClubEvent(clubId, event.id, form, token));
+      onSaved(await updateClubEvent(clubId, event.id, form));
       // No setBusy(false): onSaved returns to the list and this form unmounts.
     } catch (err) {
       if (err.fields) setErrors(err.fields);
@@ -163,7 +161,7 @@ function EditEventForm({ clubId, event, onSaved, onDeleted, onCancel }) {
     setFormError('');
     setBusy(true);
     try {
-      await deleteClubEvent(clubId, event.id, token);
+      await deleteClubEvent(clubId, event.id);
       onDeleted(event);
     } catch (err) {
       // 404: it was already deleted (e.g. in another tab), so the goal is reached.

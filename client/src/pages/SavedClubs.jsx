@@ -2,22 +2,20 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ClubCard from '../components/ClubCard.jsx';
 import { getSavedClubs } from '../api/clubs.js';
-import { useAuth } from '../auth/AuthContext.js';
 
 // Saved clubs: every club the logged-in student has saved, newest first.
 export default function SavedClubs() {
-  const { token } = useAuth();
   const [result, setResult] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
-    getSavedClubs(token)
+    getSavedClubs()
       .then((clubs) => !cancelled && setResult({ clubs, error: null }))
       .catch((err) => !cancelled && setResult({ clubs: [], error: err.message }));
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, []);
 
   let content;
   if (!result) {

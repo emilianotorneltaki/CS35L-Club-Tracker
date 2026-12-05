@@ -12,7 +12,7 @@ import {
 import '../styles/components/club-page.css';
 import '../styles/components/description-editor.css';
 
-export default function ClubDescriptionPage({ accessToken }) {
+export default function ClubDescriptionPage() {
   const [club, setClub] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -23,14 +23,8 @@ export default function ClubDescriptionPage({ accessToken }) {
     let active = true;
 
     async function loadClub() {
-      if (!accessToken) {
-        setError('Please log in to your club account.');
-        setLoading(false);
-        return;
-      }
-
       try {
-        const data = await getClubDescription(accessToken);
+        const data = await getClubDescription();
         if (active) setClub(data);
       } catch (err) {
         if (active) setError(err.message);
@@ -44,19 +38,19 @@ export default function ClubDescriptionPage({ accessToken }) {
     return () => {
       active = false;
     };
-  }, [accessToken]);
+  }, []);
 
 const draftImages = club?.draft_images;
 
 useEffect(() => {
-  if (!accessToken || !draftImages) return;
+  if (!draftImages) return;
 
   let active = true;
 
   setPreviewError('');
   setDraftPreviews([]);
 
-  getDraftImagePreviews(accessToken)
+  getDraftImagePreviews()
     .then((result) => {
       if (active) setDraftPreviews(result.images);
     })
@@ -67,7 +61,7 @@ useEffect(() => {
   return () => {
     active = false;
   };
-}, [accessToken, draftImages]);
+}, [draftImages]);
 
   async function handleSaveDraft({ description, images }) {
     const existingImages = club.draft_images || [];
@@ -75,13 +69,12 @@ useEffect(() => {
     let newImagePaths = [];
 
     if (images.length > 0) {
-      newImagePaths = await uploadClubImages(accessToken, images);
+      newImagePaths = await uploadClubImages(images);
     }
 
     const allImages = [...existingImages, ...newImagePaths];
 
     const result = await saveClubDraft(
-      accessToken,
       description,
       allImages
     );
@@ -100,7 +93,6 @@ useEffect(() => {
     );
 
     const result = await saveClubDraft(
-        accessToken,
         club.draft_description,
         updatedImages
     );
@@ -113,7 +105,7 @@ useEffect(() => {
 
 
   async function handlePublish() {
-    const result = await publishClubDescription(accessToken);
+    const result = await publishClubDescription();
 
     setClub((previous) => ({
       ...previous,

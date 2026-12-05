@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { addClubLink } from '../api/clubs.js';
-import { useAuth } from '../auth/AuthContext.js';
 import { LINK_TYPES } from '../linkTypes.js';
 import '../styles/components/club-links.css';
 
 // SH7: owner-only form to add a website or social media link to a club page.
 export default function AddLinkForm({ clubId, onAdded }) {
-    const { token } = useAuth();
     const [open, setOpen] = useState(false);
     const [type, setType] = useState(LINK_TYPES[0].id);
     const [url, setUrl] = useState('');
@@ -24,7 +22,7 @@ export default function AddLinkForm({ clubId, onAdded }) {
         setError('');
         setSaving(true);
         try {
-            const link = await addClubLink(clubId, { type, url }, token);
+            const link = await addClubLink(clubId, { type, url });
             onAdded(link);
             close();
         } catch (err) {

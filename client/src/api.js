@@ -1,11 +1,12 @@
 // Small fetch wrapper for the Express API. Throws an Error with the server's message.
-export async function api(path, { method = 'GET', body, token } = {}) {
+// The login session travels in httpOnly cookies, which `credentials: 'include'` sends.
+export async function api(path, { method = 'GET', body } = {}) {
   const isForm = body instanceof FormData;
   const res = await fetch(`/api${path}`, {
     method,
+    credentials: 'include',
     headers: {
       ...(body && !isForm && { 'Content-Type': 'application/json' }),
-      ...(token && { Authorization: `Bearer ${token}` }),
     },
     body: isForm ? body : body && JSON.stringify(body),
   });

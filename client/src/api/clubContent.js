@@ -1,9 +1,9 @@
 import { api } from "../api";
 // Public reads for a club's timeline events and open positions.
-// Writes go through api() in ../api.js with the user's token.
+// Writes go through api() in ../api.js, which sends the session cookies.
 
 async function getJson(url, signal) {
-  const res = await fetch(url, { signal });
+  const res = await fetch(url, { signal, credentials: 'include' });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(body.error || `Request failed (${res.status})`);
@@ -34,16 +34,16 @@ function eventBody({ name, date, description }) {
 }
 
 // SH9: returns the new event.
-export function createClubEvent(clubId, event, token) {
-  return api(eventsPath(clubId), { method: 'POST', body: eventBody(event), token });
+export function createClubEvent(clubId, event) {
+  return api(eventsPath(clubId), { method: 'POST', body: eventBody(event) });
 }
 
 // SH10: returns the updated event.
-export function updateClubEvent(clubId, eventId, event, token) {
-  return api(eventsPath(clubId, eventId), { method: 'PUT', body: eventBody(event), token });
+export function updateClubEvent(clubId, eventId, event) {
+  return api(eventsPath(clubId, eventId), { method: 'PUT', body: eventBody(event) });
 }
 
 // SH10: the server answers 204 No Content.
-export function deleteClubEvent(clubId, eventId, token) {
-  return api(eventsPath(clubId, eventId), { method: 'DELETE', token });
+export function deleteClubEvent(clubId, eventId) {
+  return api(eventsPath(clubId, eventId), { method: 'DELETE' });
 }

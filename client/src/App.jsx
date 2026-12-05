@@ -16,7 +16,7 @@ import ClubDescriptionPage from './pages/ClubDescriptionPage.jsx';
 import { useAuth } from './auth/AuthContext.js';
 
 function App() {
-  const { token, user } = useAuth();
+  const { user } = useAuth();
 
   return (
     <Routes>
@@ -43,7 +43,7 @@ function App() {
         element={
           <RequireAuth>
             {user?.clubId ? (
-              <ClubDescriptionPage accessToken={token} />
+              <ClubDescriptionPage />
             ) : (
               <Navigate to="/dashboard" replace />
             )}

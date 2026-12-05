@@ -22,6 +22,7 @@ export function createFakeSupabase({ refreshDelayMs = 20 } = {}) {
     // Calls the tests check.
     refreshCalls: 0,
     signOutCalls: [],
+    uploads: [], // { bucket, path, body, options } for every Storage upload
 
     addUser({ email, password = 'secret123', name = '', confirmed = true, ownsClub = false }) {
       const user = { id: `user-${nextId++}`, email, user_metadata: { name } };
@@ -94,6 +95,21 @@ export function createFakeSupabase({ refreshDelayMs = 20 } = {}) {
           session.active = false; // revokes the access and the refresh token
           return { data: null, error: null };
         },
+      },
+    },
+
+    // Storage uploads are recorded so tests can check exactly what was stored.
+    storage: {
+      from(bucket) {
+        return {
+          async upload(path, body, options) {
+            fake.uploads.push({ bucket, path, body: Buffer.from(body), options });
+            return { data: { path }, error: null };
+          },
+          async remove() {
+            return { data: [], error: null };
+          },
+        };
       },
     },
 

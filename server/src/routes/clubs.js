@@ -10,6 +10,7 @@ import { parseLogo, detectImageType, squareLogo } from '../middleware/uploadLogo
 import { isClubAccount } from '../controllers/auth.js';
 import { validateApplication } from '../utils/application.js';
 import { parseCategoryIds, validateClubCategories, rankClubs } from '../utils/categories.js';
+import { reencodeImage } from '../utils/images.js';
 
 const router = express.Router();
 const MAX_DESCRIPTION_LENGTH = 2000;
@@ -412,25 +413,34 @@ router.post('/description/images', async (req, res) => {
       const uploadedPaths = [];
 
       try {
-        const validated = files.map((file) => {
+        // Check and re-encode every file before uploading any of them.
+        const validated = [];
+        for (const file of files) {
+          const invalid = new Error(
+            `${file.originalname}: Only valid JPG and PNG images are allowed.`
+          );
           const detected = detectDescriptionImageType(file.buffer);
 
-          if (!detected) {
-            throw new Error(
-              `${file.originalname}: Only valid JPG and PNG images are allowed.`
-            );
+          if (!detected) throw invalid;
+
+          // Upload a fresh copy made from the pixels only, never the original bytes.
+          let buffer;
+          try {
+            buffer = await reencodeImage(file.buffer, detected.extension);
+          } catch {
+            throw invalid; // right signature, but not a readable image
           }
 
-          return { file, detected };
-        });
+          validated.push({ buffer, detected });
+        }
 
-        for (const { file, detected } of validated) {
+        for (const { buffer, detected } of validated) {
           const path =
             `${club.id}/${crypto.randomUUID()}.${detected.extension}`;
 
           const { error } = await supabase.storage
             .from(DRAFT_BUCKET)
-            .upload(path, file.buffer, {
+            .upload(path, buffer, {
               contentType: detected.mime,
               upsert: false,
             });

@@ -26,6 +26,10 @@ create table if not exists public.club_events (
   created_at timestamptz not null default now()
 );
 
+alter table public.club_events drop constraint if exists club_events_name_length;
+alter table public.club_events
+  add constraint club_events_name_length check (char_length(name) <= 80);
+
 create index if not exists club_events_club_date
   on public.club_events (club_id, event_date);
 

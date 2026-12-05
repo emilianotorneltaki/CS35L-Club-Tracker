@@ -174,16 +174,18 @@ export async function categoryIds(names) {
   });
 }
 
-// Logs in through the real API and returns the access token.
-export async function loginToken(request, account) {
-  const res = await request.post(`${API_URL}/auth/${account.role}/login`, {
+// Logs `context` (a Playwright APIRequestContext) in through the real API.
+// The server answers with httpOnly session cookies, which the context keeps and
+// sends from then on. Pass page.context().request to log a browser page in:
+// it shares its cookies with the page.
+export async function logIn(context, account) {
+  const res = await context.post(`${API_URL}/auth/${account.role}/login`, {
     data: { email: account.email, password: account.password },
   });
   if (!res.ok()) {
     throw new Error(`Login failed for ${account.email}: ${res.status()} ${await res.text()}`);
   }
-  const { session } = await res.json();
-  return session.access_token;
+  return (await res.json()).user;
 }
 
 // Deletes every account whose email starts with the test prefix, including

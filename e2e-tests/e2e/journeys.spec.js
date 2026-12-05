@@ -1,4 +1,4 @@
-import { test, expect } from './support/fixtures.js';
+import { test, expect, logIn } from './support/fixtures.js';
 import { API_URL } from './support/env.js';
 import { uniqueTag } from './support/seed.js';
 
@@ -95,22 +95,88 @@ test('a club adds a link and an event, and students see them', async ({ page, vi
 
 // 4. The server refuses changes from anyone who doesn't own the club, even if
 //    they skip the website and call the API directly.
-test("nobody but the owner can change a club", async ({ request, seed }) => {
+test("nobody but the owner can change a club", async ({ request, playwright, seed }) => {
   const club = await seed.createClub();
   const otherClub = await seed.createClub();
-  const loginRes = await request.post(`${API_URL}/auth/club/login`, {
-    data: { email: otherClub.email, password: otherClub.password },
-  });
-  const { session } = await loginRes.json();
-  const asOtherClub = { headers: { Authorization: `Bearer ${session.access_token}` } };
+  // A separate request context with its own cookie jar, logged in as the other club.
+  // `request` stays logged out.
+  const asOtherClub = await playwright.request.newContext();
+  await logIn(asOtherClub, otherClub);
 
   const changes = [
     ['put', `/clubs/${club.id}/application`, { application_status: 'not_accepting' }],
     ['post', `/clubs/${club.id}/links`, { type: 'website', url: 'https://example.com/' }],
     ['post', `/clubs/${club.id}/events`, { name: 'Hack', date: '2027-01-01' }],
   ];
-  for (const [method, path, data] of changes) {
-    expect((await request[method](API_URL + path, { data })).status(), `${path} logged out`).toBe(401);
-    expect((await request[method](API_URL + path, { data, ...asOtherClub })).status(), `${path} other club`).toBe(403);
+  try {
+    for (const [method, path, data] of changes) {
+      expect((await request[method](API_URL + path, { data })).status(), `${path} logged out`).toBe(401);
+      expect((await asOtherClub[method](API_URL + path, { data })).status(), `${path} other club`).toBe(403);
+    }
+  } finally {
+    await asOtherClub.dispose();
   }
+});
+
+// 5. XSS hardening: the login session lives in httpOnly cookies, so scripts on
+//    the page can never read it, and it survives reloads and token refreshes.
+test('the login session is never readable by page scripts', async ({ page, seed }) => {
+  const student = await seed.createStudent({ name: 'Joe Bruin' });
+  const welcome = page.getByRole('heading', { name: 'Welcome, Joe Bruin' });
+
+  await page.goto('/login');
+  await page.getByLabel('UCLA email').fill(student.email);
+  await page.getByLabel('Password').fill(student.password);
+  const loginResponse = page.waitForResponse((res) => res.url().endsWith('/api/auth/student/login'));
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(welcome).toBeVisible();
+
+  // The browser holds the session as httpOnly cookies...
+  const sessionCookies = (await page.context().cookies()).filter((c) => c.name.startsWith('ct_'));
+  expect(sessionCookies.map((c) => c.name).sort()).toEqual(['ct_access', 'ct_refresh']);
+  for (const cookie of sessionCookies) {
+    expect(cookie.httpOnly, cookie.name).toBe(true);
+    expect(cookie.sameSite, cookie.name).toBe('Lax');
+  }
+
+  // ...but no token appears anywhere a script could read it.
+  const loginBody = await (await loginResponse).text();
+  const pageCookies = await page.evaluate(() => document.cookie);
+  const storage = await page.evaluate(() =>
+    JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }),
+  );
+  expect(pageCookies).not.toMatch(/ct_access|ct_refresh/);
+  expect(await page.evaluate(() => localStorage.getItem('clubTracker.accessToken'))).toBeNull();
+  for (const cookie of sessionCookies) {
+    expect(loginBody, 'login response body').not.toContain(cookie.value);
+    expect(storage, 'localStorage / sessionStorage').not.toContain(cookie.value);
+  }
+
+  // Still logged in after a reload.
+  await page.reload();
+  await expect(welcome).toBeVisible();
+
+  // Still logged in when the access cookie is gone: the server refreshes the
+  // session from the refresh cookie and sets a new access cookie.
+  await page.context().clearCookies({ name: 'ct_access' });
+  await page.reload();
+  await expect(welcome).toBeVisible();
+  const afterRefresh = (await page.context().cookies()).map((c) => c.name);
+  expect(afterRefresh).toContain('ct_access');
+
+  // Logging out clears both cookies.
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  const afterLogout = (await page.context().cookies()).filter((c) => c.name.startsWith('ct_'));
+  expect(afterLogout).toEqual([]);
+});
+
+// 6. The description editor calls the API cross-origin (port 4000) and still
+//    gets the session cookies.
+test('a club opens its description editor with the cookie session', async ({ page, seed, loginAs }) => {
+  const club = await seed.createClub({ description: 'We play chess.' });
+  await loginAs(club);
+
+  await page.goto('/club/description');
+  await expect(page.getByRole('heading', { level: 1, name: club.name })).toBeVisible();
 });

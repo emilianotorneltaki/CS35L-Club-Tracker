@@ -1,9 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 import { CLIENT_URL } from './env.js';
-import { Seeder, loginToken } from './seed.js';
-
-// Must match TOKEN_KEY in client/src/auth/AuthProvider.jsx.
-const TOKEN_KEY = 'clubTracker.accessToken';
+import { Seeder, logIn } from './seed.js';
 
 export const test = base.extend({
   // `seed` creates test data and cleans it up after the test, even if it fails.
@@ -14,14 +11,13 @@ export const test = base.extend({
   },
 
   // `loginAs(account)` logs this page in through the real login API, then
-  // loads the app with the session saved, exactly as if the user had logged in.
-  // Tests of the login pages themselves use the forms instead.
-  loginAs: async ({ page, request }, use) => {
+  // loads the app, exactly as if the user had logged in. The page's request
+  // context shares the browser's cookies, so the httpOnly session cookies the
+  // server sets land in the browser. Tests of the login pages use the forms instead.
+  loginAs: async ({ page }, use) => {
     await use(async (account) => {
-      const token = await loginToken(request, account);
+      await logIn(page.context().request, account);
       await page.goto(CLIENT_URL + '/clubs');
-      await page.evaluate(([key, value]) => localStorage.setItem(key, value), [TOKEN_KEY, token]);
-      return token;
     });
   },
 
@@ -36,5 +32,5 @@ export const test = base.extend({
 
 export { expect };
 
-// The token for API-level checks (e.g. "another club gets 403").
-export { loginToken };
+// For API-level checks, e.g. "another club gets 403": logs a request context in.
+export { logIn };

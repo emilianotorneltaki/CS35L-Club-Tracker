@@ -71,7 +71,8 @@ Then fill in `server/.env`:
 | --- | --- | --- |
 | `SUPABASE_URL` | The project's URL | Supabase dashboard, Project Settings, API |
 | `SUPABASE_SERVICE_KEY` | The secret (service role) key | Supabase dashboard, Project Settings, API Keys |
-| `CLIENT_URL` | Where the React app runs, used for the email verification link | Leave it as `http://localhost:5173` when running locally |
+| `CLIENT_URL` | Where the React app runs. Used for the email verification link, and it is the only site allowed to call the API with the login cookies (CORS) | Leave it as `http://localhost:5173` when running locally |
+| `NODE_ENV` | Set to `production` when deployed over HTTPS, so the login cookies get the `Secure` flag | Leave it unset locally (browsers drop `Secure` cookies on `http://localhost`) |
 | `PORT` | The port the server listens on | Leave it as `4000`. The client expects the API there. |
 
 Don't commit `server/.env`. The secret key gives full access to the database.
@@ -120,7 +121,7 @@ npm --prefix client test
 ```
 client/
   src/
-    api.js          small wrapper around fetch that sends the login token
+    api.js          small wrapper around fetch; the login session goes along as cookies
     auth/           login state (AuthProvider, useAuth) and the RequireAuth route guard
     pages/          one component per page
     components/     smaller pieces used by the pages
@@ -129,12 +130,13 @@ client/
 
 server/
   src/
-    index.js        sets up Express and mounts the routes
+    index.js        starts the server (loads .env, then listens)
+    app.js          sets up Express: CORS, security headers, cookies, and the routes
     routes/         which URL goes to which handler
     controllers/    the handlers for auth, events, and positions
-    middleware/     requireAuth (checks the login token) and logo upload handling
-    services/       the shared Supabase client
-    utils/          validation for links and application settings
+    middleware/     requireAuth (checks the login session), security headers, uploads
+    services/       the shared Supabase client and the login session cookies (session.js)
+    utils/          validation for links and application settings, image re-encoding
   test/
 
 supabase/
@@ -143,9 +145,9 @@ supabase/
 
 ## API
 
-All routes start with `/api`. Routes marked "logged in" need an
-`Authorization: Bearer <token>` header. Routes marked "club owner" also check
-that the logged-in account owns that club.
+All routes start with `/api`. Routes marked "logged in" need the login session
+cookies, which the browser sends by itself (see [Login sessions](#login-sessions-and-security)).
+Routes marked "club owner" also check that the logged-in account owns that club.
 
 | Method | Route | Who can use it | What it does |
 | --- | --- | --- | --- |
@@ -153,6 +155,8 @@ that the logged-in account owns that club.
 | POST | `/auth/student/login` | Anyone | Log in as a student |
 | POST | `/auth/club/login` | Anyone | Log in as a club |
 | GET | `/auth/me` | Logged in | Get the current user, plus `clubId` for club accounts |
+| POST | `/auth/session` | Anyone | Turn the tokens from an email verification link into login cookies |
+| POST | `/auth/logout` | Anyone | Log out: end the session at Supabase and clear the login cookies |
 | POST | `/clubs/signup` | Anyone | Create a club account |
 | GET | `/clubs?q=keyword` | Anyone | Search clubs, or list all of them if there's no keyword |
 | GET | `/clubs/:id` | Anyone | Get a club's page, including its links |
@@ -171,6 +175,50 @@ that the logged-in account owns that club.
 When the input is invalid, the server responds with a 400 and a message
 explaining what's wrong. Event and position errors also include a `fields`
 object, so the form can show each message next to the matching input.
+
+## Login sessions and security
+
+The login session is kept where page scripts can't read it, so a bug that lets
+someone run a script on our site (XSS), or a bad npm package, can't steal it.
+
+- **httpOnly cookies.** Logging in (and opening an email verification link) makes
+  the server set two cookies: `ct_access` (the Supabase access token, about an hour)
+  and `ct_refresh` (the refresh token, kept for 7 days). Both are `HttpOnly`,
+  `SameSite=Lax` and `Path=/`, plus `Secure` when `NODE_ENV=production`. No token is
+  ever in a response body, `localStorage`, or `document.cookie`, and the client never
+  sends an `Authorization` header. The client learns who is logged in from `GET /api/auth/me`.
+- **Refreshing.** When the access token has expired, `services/session.js` uses the
+  refresh cookie to get a new session and sets new cookies on the same response, so
+  the user stays logged in. Requests that arrive together share one refresh. The
+  cookies are cleared only when Supabase rejects the refresh token, not when Supabase
+  can't be reached.
+- **Email verification.** Supabase puts the new session in the link's URL hash, which
+  never reaches the server. The `/auth/callback` page removes it from the address bar
+  and posts it once to `POST /api/auth/session`, which checks it and sets the cookies.
+- **Logging out** (`POST /api/auth/logout`) ends the session at Supabase and clears both
+  cookies, even if the session has already expired.
+- **CORS** allows only `CLIENT_URL`, with credentials. The description editor and club
+  signup call the API on port 4000 directly; that still gets the cookies because
+  `localhost:5173` and `localhost:4000` are the same site. When deployed, the client
+  and the API must be on the same site too (for example the same domain), or the
+  browser won't send `SameSite=Lax` cookies to the API.
+- **Security headers.** Every API response has `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and a
+  `default-src 'none'; frame-ancestors 'none'` Content-Security-Policy, and no `X-Powered-By`.
+- **Content-Security-Policy for the app.** `npm run build` adds a CSP `<meta>` tag to
+  `index.html` that only allows our own files, Google Fonts, images from Supabase
+  Storage, and calls to our API (`npm run dev` doesn't get one, since Vite's dev server
+  needs inline scripts). For a deployed build, set `VITE_SUPABASE_URL` (your project URL)
+  and `VITE_API_URL` when building; without them it allows any `*.supabase.co` project
+  and `http://localhost:4000`. A `<meta>` CSP can't stop other sites from framing the
+  app, so the host serving the built files should also send
+  `Content-Security-Policy: frame-ancestors 'none'`.
+- **Links.** Only `http://` and `https://` links are saved (server validation, plus database
+  checks on `club_links.url` and `clubs.application_url`) and shown as links (`client/src/lib/safeUrl.js`).
+- **Uploaded images** (logos and description images) are re-encoded with `sharp`, so only
+  their pixels are stored: no hidden scripts and no EXIF metadata such as GPS location.
+- **No GET route changes data**, so `SameSite=Lax` cookies can't be used by another site
+  to make changes through links or images.
 
 ## How we worked
 
@@ -217,7 +265,7 @@ flowchart TB
 ```
 
 When a club adds an event, the form checks the input in the browser first. Then it sends the
-event to the server with the club's login token. The server checks that the token is valid
+event to the server with the club's login cookies. The server checks that the session is valid
 (`requireAuth`), that this account owns the club (`requireClubOwner`), and validates the input
 again before saving it to Supabase. The new event comes back and is sorted into the timeline
 by date.
@@ -235,8 +283,8 @@ sequenceDiagram
     alt invalid input
         UI-->>Club: Show error under the bad field
     else valid
-        UI->>API: POST /api/clubs/:id/events (Bearer token)
-        API->>DB: requireAuth: verify token
+        UI->>API: POST /api/clubs/:id/events (session cookies)
+        API->>DB: requireAuth: verify session (refresh if expired)
         API->>DB: requireClubOwner: is this the club's owner?
         alt not the owner
             API-->>UI: 403 Forbidden

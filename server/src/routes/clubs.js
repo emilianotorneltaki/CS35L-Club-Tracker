@@ -4,6 +4,7 @@ import { supabase } from '../services/supabase.js';
 import { uploadImages } from '../middleware/upload.js';
 
 import { requireAuth } from '../middleware/requireAuth.js';
+import { authenticate, hasSessionCookie } from '../services/session.js';
 import { validateLink } from '../utils/links.js';
 import { parseLogo, detectImageType, squareLogo } from '../middleware/uploadLogo.js';
 import { isClubAccount } from '../controllers/auth.js';
@@ -49,28 +50,21 @@ router.post('/signup', async (req, res) => {
 
 
 async function getAuthenticatedClub(req, res) {
-  const authorization = req.headers.authorization || '';
-  const token = authorization.startsWith('Bearer ')
-    ? authorization.slice(7)
-    : null;
-
-  if (!token) {
+  if (!hasSessionCookie(req)) {
     res.status(401).json({ error: 'Login required.' });
     return null;
   }
 
-  const { data: userData, error: authError } =
-    await supabase.auth.getUser(token);
-
-  if (authError || !userData.user) {
-    res.status(401).json({ error: 'Invalid login session.' });
+  const user = await authenticate(req, res);
+  if (!user) {
+    res.status(401).json({ error: 'Invalid login session.'});
     return null;
   }
 
   const { data: club, error: clubError } = await supabase
     .from('clubs')
     .select('*')
-    .eq('owner_id', userData.user.id)
+    .eq('owner_id', user.id)
     .maybeSingle();
 
   if (clubError) {

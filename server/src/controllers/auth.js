@@ -1,4 +1,5 @@
 import { supabase, createAuthClient } from '../services/supabase.js';
+import { ACCESS_COOKIE, setSessionCookies, clearSessionCookies } from '../services/session.js';
 
 const UCLA_EMAIL = /^[^\s@]+@ucla\.edu$/i;
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
@@ -80,11 +81,9 @@ export async function studentLogin(req, res) {
     return res.status(403).json({ error: 'This is a club account, use club login instead' });
   }
 
-  const { access_token, refresh_token, expires_at } = data.session;
-  res.json({
-    session: { access_token, refresh_token, expires_at },
-    user: toPublicUser(data.user),
-  });
+  // The session goes into httpOnly cookies; body never contains a token.
+  setSessionCookies(res, data.session);
+  res.json({ user: toPublicUser(data.user) });
 }
 //SH7: updated to also return clubId (null for students) so that client knows which club page the user owns
 export async function me(req, res) {
@@ -116,9 +115,45 @@ export async function clubLogin(req, res) {
     return res.status(403).json({ error: 'This is a student account, use student login instead' });
   }
 
-  const { access_token, refresh_token, expires_at } = data.session;
-  res.json({
-    session: { access_token, refresh_token, expires_at },
-    user: toPublicUser(data.user),
-  });
+  // The session goes into httpOnly cookies; body never contains a token.
+  setSessionCookies(res, data.session);
+  res.json({ user: toPublicUser(data.user) });
+}
+
+// Email verification: Supabase puts new session in the link's url hash, which never reaches the server
+// So callback page posts the token here once.
+// express.json() only reads JSON bodies, another site's form can't log into account
+export async function createSession(req, res) {
+  const { access_token: accessToken, refresh_token: refreshToken } = req.body ?? {};
+  if (typeof accessToken !== 'string' || typeof refreshToken !== 'string' || !accessToken || !refreshToken) {
+    return res.status(400).json({ error: 'This verification link is invalid.' });
+  }
+
+  // to reject any expired and fake tokens
+  const { data: checked, error: checkError } = await supabase.auth.getUser(accessToken);
+  if (checkError || !checked.user) {
+    return res.status(401).json({ error: 'This verification link is invalid.' });
+  } 
+
+  const { data, error } = await createAuthClient().auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+  if (error || !data.session) return res.status(401).json({ error: 'This verification link is invalid.' });
+
+  setSessionCookies(res, data.session);
+  res.json({ user: toPublicUser(data.session.user) });
+}
+
+//Logs out: revoke session at supabase, then clear cookies
+export async function logout(req, res) {
+  const accessToken = req.cookies?.[ACCESS_COOKIE];
+  if (accessToken) {
+    try {
+      // local ends only this session; still logged in on other devices
+      const { error } = await supabase.auth.admin.signOut(accessToken, 'local');
+      if (error) console.error('Could not revoke session:', error.message);
+    } catch (err) {
+      console.error('Could not revoke session:', err.message);
+    }
+  }
+  clearSessionCookies(res);
+  res.status(204).end();
 }

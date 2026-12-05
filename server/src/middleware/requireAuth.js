@@ -1,17 +1,15 @@
-import { supabase } from '../services/supabase.js';
+import { authenticate, hasSessionCookie } from "../services/session.js";
 
-// Expects "Authorization: Bearer <access token>" and sets req.user.
+// Reads the session cookies and sets req.user
+// Refreshes expired session on the way
 export async function requireAuth(req, res, next) {
-  const token = req.headers.authorization?.replace(/^Bearer /, '');
-  if (!token) {
+  if (!hasSessionCookie(req)) {
     return res.status(401).json({ error: 'Not logged in' });
   }
 
-  const { data, error } = await supabase.auth.getUser(token);
-  if (error || !data.user) {
-    return res.status(401).json({ error: 'Session expired, please log in again' });
-  }
+  const user = await authenticate(req, res); //attaches set-cookie headers when refreshes
+  if (!user) return res.status(401).json({ error: 'Session expired, please log in again' });
 
-  req.user = data.user;
+  req.user = user;
   next();
 }

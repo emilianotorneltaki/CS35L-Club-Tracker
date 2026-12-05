@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { api } from '../api.js';
-import { useAuth } from '../auth/AuthContext.js';
 import { validatePosition } from '../lib/clubContent.js';
 import '../styles/components/content-form.css';
 
@@ -8,7 +7,6 @@ const EMPTY_POSITION = { title: '', description: '', requirements: '' };
 
 // Adds a new position, or edits `position` when one is passed in.
 export default function PositionForm({ clubId, position, onSaved, onCancel }) {
-  const { token } = useAuth();
   const editing = Boolean(position);
   const [form, setForm] = useState(() =>
     editing
@@ -39,7 +37,7 @@ export default function PositionForm({ clubId, position, onSaved, onCancel }) {
     try {
       const saved = await api(
         editing ? `/clubs/${clubId}/positions/${position.id}` : `/clubs/${clubId}/positions`,
-        { method: editing ? 'PUT' : 'POST', body: form, token },
+        { method: editing ? 'PUT' : 'POST', body: form },
       );
       onSaved(saved);
       if (!editing) setForm(EMPTY_POSITION);

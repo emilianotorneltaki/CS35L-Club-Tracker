@@ -118,6 +118,13 @@ on conflict (id) do update set
 -- SH6: url for logo picture --
 alter table public.clubs add column if not exists logo_url text;
 
+-- XSS hardening: the Apply button's link must be a web link, even when it is
+-- written outside the API (e.g. in the dashboard). club_links.url has the same check.
+-- Dropped and re-added so this file can be run again safely.
+alter table public.clubs drop constraint if exists clubs_application_url_http;
+alter table public.clubs add constraint clubs_application_url_http
+  check (application_url is null or application_url ~* '^https?://');
+
 -- SH6: Storage bucket for club logos
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('club-logos', 'club-logos', true, 2097152, array['image/png', 'image/jpeg']) -- 2097152 is 2MB (2*1024*1024) which is the file limit size we chose--

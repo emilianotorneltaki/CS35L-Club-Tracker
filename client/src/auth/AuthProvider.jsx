@@ -1,47 +1,56 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { AuthContext } from './AuthContext.js';
 
-const TOKEN_KEY = 'clubTracker.accessToken';
-
+// The login session lives in httpOnly cookies that page scripts can't read, so
+// the app learns who is logged in by asking the server (GET /auth/me).
 export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
-  const [loading, setLoading] = useState(Boolean(token));
+  const [loading, setLoading] = useState(true);
+  // Goes up on every login and logout, so an older /me answer (like the slow
+  // one from page load) can't overwrite what happened after it was sent.
+  const version = useRef(0);
 
-  const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY);
-    setToken(null);
-    setUser(null);
+  // Ask the server who is logged in. A 401 means nobody.
+  const loadUser = useCallback(async () => {
+    const sentAt = version.current;
+    let nextUser;
+    try {
+      ({ user: nextUser } = await api('/auth/me'));
+    } catch {
+      nextUser = null;
+    }
+    if (sentAt !== version.current) return; // a newer login or logout won
+    setUser(nextUser);
+    setLoading(false);
   }, []);
 
-  // Saves the access token and loads the user it belongs to.
-  const startSession = useCallback(
-    async (accessToken) => {
-      localStorage.setItem(TOKEN_KEY, accessToken);
-      setToken(accessToken);
-      try {
-        const { user } = await api('/auth/me', { token: accessToken });
-        setUser(user);
-      } catch {
-        logout();
-      }
-    },
-    [logout],
-  );
+  // Called after a login or email verification has set the session cookies.
+  const startSession = useCallback(() => {
+    version.current += 1;
+    return loadUser();
+  }, [loadUser]);
 
-  // Restore a saved session on first load.
+  // Revokes the session and clears the cookies on the server. Logs out here
+  // even if the server can't be reached.
+  const logout = useCallback(async () => {
+    version.current += 1;
+    try {
+      await api('/auth/logout', { method: 'POST' });
+    } catch {
+      // nothing else to do: the user is logged out in this tab either way
+    }
+    setUser(null);
+    setLoading(false);
+  }, []);
+
+  // Restore the session on first load.
   useEffect(() => {
-    const saved = localStorage.getItem(TOKEN_KEY);
-    if (!saved) return;
-    api('/auth/me', { token: saved })
-      .then(({ user }) => setUser(user))
-      .catch(logout)
-      .finally(() => setLoading(false));
-  }, [logout]);
+    loadUser();
+  }, [loadUser]);
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, startSession, logout }}>
+    <AuthContext.Provider value={{ user, loading, startSession, logout }}>
       {children}
     </AuthContext.Provider>
   );

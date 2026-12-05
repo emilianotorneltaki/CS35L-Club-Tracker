@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
-import { useAuth } from '../auth/AuthContext.js';
 import {
   formatEventDate,
   sortEvents,
@@ -76,7 +75,6 @@ export default function ClubTimeline({ clubId, events, onEventsChange, canEdit, 
 }
 
 function AddEventForm({ clubId, onAdded }) {
-  const { token } = useAuth();
   const [form, setForm] = useState(EMPTY_EVENT);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -97,7 +95,7 @@ function AddEventForm({ clubId, onAdded }) {
 
     setSaving(true);
     try {
-      const event = await api(`/clubs/${clubId}/events`, { method: 'POST', body: form, token });
+      const event = await api(`/clubs/${clubId}/events`, { method: 'POST', body: form });
       onAdded(event);
       setForm(EMPTY_EVENT);
     } catch (err) {

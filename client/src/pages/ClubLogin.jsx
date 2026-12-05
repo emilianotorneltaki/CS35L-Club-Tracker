@@ -19,11 +19,12 @@ export default function ClubLogin(){
         setError('');
         setLoading(true);
         try {
-            const { session } = await api('/auth/club/login', {
+            // The server puts the session in httpOnly cookies; the response has no token.
+            await api('/auth/club/login', {
             method: 'POST',
             body: { email, password },
         });
-        await startSession(session.access_token);
+        await startSession();
         navigate('/dashboard'); // TODO: point at the club dashboard once that story exists
         } catch (err) {
             setError(err.message);
